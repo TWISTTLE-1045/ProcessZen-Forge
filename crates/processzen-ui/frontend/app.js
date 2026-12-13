@@ -19,22 +19,17 @@ const PRIORITIES = ["Realtime", "High", "AboveNormal", "Normal", "BelowNormal", 
 // Elements
 const txtCpuUsage = document.getElementById("txtCpuUsage");
 const txtRamUsage = document.getElementById("txtRamUsage");
-const txtRamLabel = document.getElementById("txtRamLabel");
 const txtTotalProcesses = document.getElementById("txtTotalProcesses");
 const txtSearch = document.getElementById("txtSearch");
 const btnClearSearch = document.getElementById("btnClearSearch");
-const chkHideProtected = document.getElementById("chkHideProtected");
 const procTableBody = document.getElementById("procTableBody");
 const rulesTableBody = document.getElementById("rulesTableBody");
 const processesView = document.getElementById("processesView");
 const rulesView = document.getElementById("rulesView");
 const btnToggleRules = document.getElementById("btnToggleRules");
-const rulesBtnLabel = document.getElementById("rulesBtnLabel");
-const viewTitle = document.getElementById("viewTitle");
-const hideProtectedWrap = document.getElementById("hideProtectedWrap");
+const rulesBadge = document.getElementById("rulesBadge");
 const btnServiceStatus = document.getElementById("btnServiceStatus");
-const txtServiceStatus = document.getElementById("txtServiceStatus");
-const txtStatusBanner = document.getElementById("txtStatusBanner");
+const toastBanner = document.getElementById("toastBanner");
 
 // Modals
 const affinityOverlay = document.getElementById("affinityOverlay");
@@ -44,9 +39,12 @@ const txtCoreSummary = document.getElementById("txtCoreSummary");
 const realtimeOverlay = document.getElementById("realtimeOverlay");
 const realtimeMsg = document.getElementById("realtimeMsg");
 
+let toastTimer = null;
 function setBanner(msg, isError = false) {
-  txtStatusBanner.textContent = msg;
-  txtStatusBanner.parentElement.className = isError ? "footer-bar error" : "footer-bar info";
+  toastBanner.textContent = msg;
+  toastBanner.className = isError ? "toast error" : "toast";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastBanner.classList.add("hidden"), 3200);
 }
 
 async function refreshAll() {
@@ -65,45 +63,37 @@ async function refreshAll() {
 function renderAll() {
   txtCpuUsage.textContent = `${state.stats.cpu_percent.toFixed(2)} %`;
   txtRamUsage.textContent = `${state.stats.used_ram_gb.toFixed(2)} GB`;
-  txtRamLabel.textContent = `MEMORY (OF ${Math.round(state.stats.total_ram_gb)} GB)`;
   txtTotalProcesses.textContent = `${state.processes.length}`;
 
-  rulesBtnLabel.textContent =
-    state.activeTab === "rules"
-      ? "◀ Processes"
-      : `Rules (${state.config.rules.length})`;
+  const count = state.config.rules.length;
+  rulesBadge.textContent = count;
+  rulesBadge.classList.toggle("hidden", count === 0);
   btnToggleRules.classList.toggle("active", state.activeTab === "rules");
 
-  btnServiceStatus.className = "service-pill " + (
+  btnServiceStatus.className = "service-dot-btn " + (
     !state.service_online ? "offline" : state.config.enforce_enabled ? "online" : "paused"
   );
-  txtServiceStatus.textContent = !state.service_online
+  btnServiceStatus.title = !state.service_online
     ? "Service: Offline"
     : state.config.enforce_enabled
-      ? "Service: Auto-Enforce ON"
-      : "Service: Paused";
+      ? "Service: Auto-Enforce ON (Click to pause)"
+      : "Service: Paused (Click to enable)";
 
   if (state.activeTab === "processes") {
     processesView.classList.remove("hidden");
     rulesView.classList.add("hidden");
-    hideProtectedWrap.classList.remove("hidden");
-    viewTitle.textContent = "Running Processes";
     renderProcesses();
   } else {
     processesView.classList.add("hidden");
     rulesView.classList.remove("hidden");
-    hideProtectedWrap.classList.add("hidden");
-    viewTitle.textContent = "Saved Auto-Enforce Rules";
     renderRules();
   }
 }
 
 function renderProcesses() {
   const q = txtSearch.value.trim().toLowerCase();
-  const hideProt = chkHideProtected.checked;
 
   const filtered = state.processes.filter((p) => {
-    if (hideProt && p.is_protected) return false;
     if (!q) return true;
     return p.name.toLowerCase().includes(q) || String(p.pid).includes(q);
   });
@@ -130,11 +120,13 @@ function renderProcesses() {
     tdMem.textContent = `${proc.memory_mb} MB`;
     tr.appendChild(tdMem);
 
-    const tdPrio = document.createElement("td");
+    const tdAction = document.createElement("td");
     if (proc.is_protected) {
-      tdPrio.textContent = proc.priority || "-";
-      tdPrio.style.color = "var(--text-secondary)";
+      tdAction.textContent = "Protected";
     } else {
+      const wrap = document.createElement("div");
+      wrap.className = "action-cell";
+
       const sel = document.createElement("select");
       sel.className = "prio-select";
       const cur = proc.priority || "Normal";
@@ -154,24 +146,19 @@ function renderProcesses() {
           saveAndApplyRule(proc.name, null, chosen, proc.pid);
         }
       });
-      tdPrio.appendChild(sel);
-    }
-    tr.appendChild(tdPrio);
 
-    const tdCores = document.createElement("td");
-    if (proc.is_protected) {
-      tdCores.textContent = "Protected";
-      tdCores.style.color = "var(--text-secondary)";
-    } else {
       const btn = document.createElement("button");
       btn.className = "ghost-btn";
       btn.textContent = "⚙ Cores";
       btn.addEventListener("click", () => {
         openAffinityModal(proc.name, proc.pid, proc.affinity_mask);
       });
-      tdCores.appendChild(btn);
+
+      wrap.appendChild(sel);
+      wrap.appendChild(btn);
+      tdAction.appendChild(wrap);
     }
-    tr.appendChild(tdCores);
+    tr.appendChild(tdAction);
 
     frag.appendChild(tr);
   }
@@ -221,8 +208,8 @@ function openAffinityModal(processName, pid, initialMask) {
 
   state.affinityTarget = { processName, pid, cores };
   affinityTargetName.textContent = pid
-    ? `Configure cores for ${processName} (PID ${pid})`
-    : `Rule for ${processName} (Auto-Enforce)`;
+    ? `Configure cores for ${processName}`
+    : `Rule for ${processName} (Auto-Start)`;
 
   renderCoreTiles();
   affinityOverlay.classList.remove("hidden");
@@ -266,7 +253,11 @@ function escapeHtml(str) {
 // Event Listeners
 document.getElementById("btnMinimize").addEventListener("click", () => appWindow.minimize());
 document.getElementById("btnClose").addEventListener("click", () => appWindow.close());
-document.getElementById("btnRefresh").addEventListener("click", () => refreshAll());
+document.getElementById("btnRefresh").addEventListener("click", () => {
+  txtSearch.value = "";
+  btnClearSearch.classList.add("hidden");
+  refreshAll();
+});
 
 txtSearch.addEventListener("input", () => {
   btnClearSearch.classList.toggle("hidden", txtSearch.value.length === 0);
@@ -278,8 +269,6 @@ btnClearSearch.addEventListener("click", () => {
   btnClearSearch.classList.add("hidden");
   renderProcesses();
 });
-
-chkHideProtected.addEventListener("change", renderProcesses);
 
 btnToggleRules.addEventListener("click", () => {
   state.activeTab = state.activeTab === "processes" ? "rules" : "processes";
@@ -358,7 +347,6 @@ document.getElementById("btnRealtimeCancel").addEventListener("click", () => {
 // Initial load & 2s background refresh
 refreshAll();
 setInterval(() => {
-  // Avoid clobbering an open Priority dropdown
   const active = document.activeElement;
   if (active && active.tagName === "SELECT") return;
   if (state.activeTab === "processes" && affinityOverlay.classList.contains("hidden")) {

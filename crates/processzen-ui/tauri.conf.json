@@ -17,6 +17,7 @@
         "minHeight": 560,
         "decorations": false,
         "transparent": true,
+        "shadow": false,
         "center": true,
         "resizable": true
       }
