@@ -227,6 +227,18 @@ button:focus-visible {
   color: #3b82f6;
 }
 
+.nav-item.active svg {
+  fill: #3b82f6;
+  stroke: #0d233a;
+  stroke-width: 1.4;
+}
+
+.nav-item.active svg rect,
+.nav-item.active svg path,
+.nav-item.active svg circle {
+  fill: #3b82f6;
+}
+
 .nav-icon {
   width: 24px;
   height: 24px;
@@ -382,14 +394,16 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
-.tile-diamond span {
-  transform: rotate(-45deg);
-  font-size: 24px;
-  font-weight: 600;
+.diamond-plus {
+  width: 20px;
+  height: 20px;
   color: #0078d4;
-  line-height: 1;
+  stroke-width: 2.5;
+  transform: rotate(-45deg);
+  flex-shrink: 0;
 }
 
 .tile-label {
