@@ -22,8 +22,6 @@ const txtRamUsage = document.getElementById("txtRamUsage");
 const txtTotalProcesses = document.getElementById("txtTotalProcesses");
 const txtSearch = document.getElementById("txtSearch");
 const btnClearSearch = document.getElementById("btnClearSearch");
-const chkHideProtected = document.getElementById("chkHideProtected");
-const hideProtectedWrap = document.getElementById("hideProtectedWrap");
 const procTableBody = document.getElementById("procTableBody");
 const rulesTableBody = document.getElementById("rulesTableBody");
 const processesView = document.getElementById("processesView");
@@ -66,9 +64,10 @@ async function refreshAll() {
 }
 
 function renderAll() {
+  const manageableCount = state.processes.filter((p) => !p.is_protected).length;
   txtCpuUsage.textContent = `${state.stats.cpu_percent.toFixed(2)} %`;
   txtRamUsage.textContent = `${state.stats.used_ram_gb.toFixed(2)} GB`;
-  txtTotalProcesses.textContent = `${state.processes.length}`;
+  txtTotalProcesses.textContent = `${manageableCount}`;
 
   const count = state.config.rules.length;
   rulesBadge.textContent = count;
@@ -92,22 +91,19 @@ function renderAll() {
   if (state.activeTab === "processes") {
     processesView.classList.remove("hidden");
     rulesView.classList.add("hidden");
-    hideProtectedWrap.classList.remove("hidden");
     renderProcesses();
   } else {
     processesView.classList.add("hidden");
     rulesView.classList.remove("hidden");
-    hideProtectedWrap.classList.add("hidden");
     renderRules();
   }
 }
 
 function renderProcesses() {
   const q = txtSearch.value.trim().toLowerCase();
-  const hideProt = chkHideProtected.checked;
 
   const filtered = state.processes.filter((p) => {
-    if (hideProt && p.is_protected) return false;
+    if (p.is_protected) return false;
     if (!q) return true;
     return p.name.toLowerCase().includes(q) || String(p.pid).includes(q);
   });
@@ -288,7 +284,6 @@ navRules.addEventListener("click", () => {
   renderAll();
 });
 document.getElementById("btnRefresh").addEventListener("click", () => refreshAll());
-chkHideProtected.addEventListener("change", renderProcesses);
 
 txtSearch.addEventListener("input", () => {
   btnClearSearch.classList.toggle("hidden", txtSearch.value.length === 0);
