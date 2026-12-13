@@ -381,7 +381,10 @@ document.getElementById("btnRealtimeCancel").addEventListener("click", () => {
   realtimeOverlay.classList.add("hidden");
 });
 
-// Initial load & 2s background refresh
+// Initialize Lucide Icons & Initial Load
+if (window.lucide) {
+  window.lucide.createIcons();
+}
 refreshAll();
 setInterval(() => {
   const active = document.activeElement;

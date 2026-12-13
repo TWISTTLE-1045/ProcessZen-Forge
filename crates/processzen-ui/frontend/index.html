@@ -33,32 +33,30 @@
       <aside class="sidebar">
         <div class="sidebar-emblem">
           <div id="shieldBadge" class="shield-wrap offline">
-            <svg viewBox="0 0 24 24" class="shield-svg">
-              <path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z" />
-            </svg>
+            <i data-lucide="shield-check" class="shield-svg"></i>
           </div>
         </div>
 
         <nav class="nav-list">
           <button id="navDashboard" class="nav-item active">
-            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M3,13H11V3H3V13M3,21H11V15H3V21M13,21H21V11H13V21M13,3V9H21V3H13Z" /></svg>
+            <i data-lucide="layout-dashboard" class="nav-icon"></i>
             <span>Dashboard</span>
           </button>
 
           <button id="navProcesses" class="nav-item">
-            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M4,6H20V16H4M20,18A2,2 0 0,0 22,16V6C22,4.89 21.1,4 20,4H4C2.89,4 2,4.89 2,6V16A2,2 0 0,0 4,18H0V20H24V18H20Z" /></svg>
+            <i data-lucide="cpu" class="nav-icon"></i>
             <span>Processes</span>
           </button>
 
           <button id="navRules" class="nav-item">
-            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z" /></svg>
+            <i data-lucide="list-checks" class="nav-icon"></i>
             <span>Saved Rules</span>
           </button>
 
           <div class="nav-divider"></div>
 
           <button id="navSettings" class="nav-item">
-            <svg viewBox="0 0 24 24" class="nav-icon"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" /></svg>
+            <i data-lucide="settings" class="nav-icon"></i>
             <span>Settings</span>
           </button>
         </nav>
@@ -81,44 +79,42 @@
               </div>
             </div>
             <div class="banner-badge">
-              <svg viewBox="0 0 24 24" class="banner-icon">
-                <path d="M12,2L4,5V11.09C4,16.14 7.41,20.85 12,22C16.59,20.85 20,16.14 20,11.09V5L12,2M13,17H11V11H13V17M13,9H11V7H13V9Z" />
-              </svg>
+              <i data-lucide="zap" class="banner-icon"></i>
             </div>
           </div>
 
           <div class="quick-grid">
             <button id="tileProcesses" class="quick-tile">
               <div class="tile-circle blue">
-                <svg viewBox="0 0 24 24"><path d="M9,3V5H7A2,2 0 0,0 5,7V9H3V11H5V13H3V15H5V17A2,2 0 0,0 7,19H9V21H11V19H13V21H15V19H17A2,2 0 0,0 19,17V15H21V13H19V11H21V9H19V7A2,2 0 0,0 17,5H15V3H13V5H11V3H9M7,7H17V17H7V7M9,9V15H15V9H9Z" /></svg>
+                <i data-lucide="cpu"></i>
               </div>
               <span class="tile-label">Running Apps</span>
             </button>
 
             <button id="tileRules" class="quick-tile">
               <div class="tile-circle indigo">
-                <svg viewBox="0 0 24 24"><path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z" /></svg>
+                <i data-lucide="shield-check"></i>
               </div>
               <span id="tileRulesLabel" class="tile-label">Saved Rules (0)</span>
             </button>
 
             <button id="tileToggleEnforce" class="quick-tile">
               <div class="tile-circle green">
-                <svg viewBox="0 0 24 24"><path d="M13,3H11V13H13V3M17.83,5.17L16.41,6.59C17.99,7.86 19,9.81 19,12A7,7 0 0,1 12,19A7,7 0 0,1 5,12C5,9.81 6.01,7.86 7.58,6.58L6.17,5.17C4.23,6.82 3,9.26 3,12A9,9 0 0,0 12,21A9,9 0 0,0 21,12C21,9.26 19.77,6.82 17.83,5.17Z" /></svg>
+                <i data-lucide="power"></i>
               </div>
               <span id="tileEnforceLabel" class="tile-label">Auto-Enforce: ON</span>
             </button>
 
             <button id="tileRefresh" class="quick-tile">
               <div class="tile-circle teal">
-                <svg viewBox="0 0 24 24"><path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35" /></svg>
+                <i data-lucide="refresh-cw"></i>
               </div>
               <span class="tile-label">Refresh Stats</span>
             </button>
 
             <button id="tileSettings" class="quick-tile">
               <div class="tile-circle amber">
-                <svg viewBox="0 0 24 24"><path d="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10Z" /></svg>
+                <i data-lucide="sliders-horizontal"></i>
               </div>
               <span class="tile-label">Safety & Settings</span>
             </button>
@@ -272,6 +268,7 @@
     </div>
   </div>
 
+  <script src="lucide.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
