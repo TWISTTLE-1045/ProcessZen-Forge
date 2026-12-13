@@ -8,6 +8,7 @@ license.workspace = true
 [dependencies]
 eframe = "0.29"
 egui = "0.29"
+image = { version = "0.25", default-features = false, features = ["png"] }
 processzen-core = { path = "../processzen-core" }
 rfd = "0.15"
 

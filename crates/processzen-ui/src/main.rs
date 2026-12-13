@@ -4,6 +4,7 @@ mod app;
 
 use app::ProcessZenForgeApp;
 use eframe::egui;
+use std::sync::Arc;
 
 #[cfg(windows)]
 fn acquire_single_instance_mutex() -> Option<windows::Win32::Foundation::HANDLE> {
@@ -24,6 +25,17 @@ fn acquire_single_instance_mutex() -> Option<windows::Win32::Foundation::HANDLE>
     Some(handle)
 }
 
+fn load_window_icon() -> Option<Arc<egui::IconData>> {
+    let bytes = include_bytes!("../../../assets/ProcessZen.png");
+    let img = image::load_from_memory(bytes).ok()?.into_rgba8();
+    let (width, height) = img.dimensions();
+    Some(Arc::new(egui::IconData {
+        rgba: img.into_raw(),
+        width,
+        height,
+    }))
+}
+
 fn main() -> eframe::Result<()> {
     #[cfg(windows)]
     let _instance_guard = match acquire_single_instance_mutex() {
@@ -31,11 +43,19 @@ fn main() -> eframe::Result<()> {
         None => return Ok(()),
     };
 
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_inner_size([1000.0, 700.0])
+        .with_min_inner_size([840.0, 560.0])
+        .with_decorations(false)
+        .with_transparent(true)
+        .with_title("ProcessZen Forge");
+
+    if let Some(icon) = load_window_icon() {
+        viewport = viewport.with_icon(icon);
+    }
+
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_inner_size([960.0, 640.0])
-            .with_min_inner_size([760.0, 500.0])
-            .with_title("ProcessZen Forge"),
+        viewport,
         ..Default::default()
     };
 
