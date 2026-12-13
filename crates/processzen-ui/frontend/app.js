@@ -1,5 +1,8 @@
 const { invoke } = window.__TAURI__.core;
+const { getCurrentWindow } = window.__TAURI__.window;
 const { open } = window.__TAURI__.dialog;
+
+const appWindow = getCurrentWindow();
 
 let state = {
   stats: { cpu_percent: 0, used_ram_gb: 0, total_ram_gb: 0, logical_cores: 8 },
@@ -19,14 +22,18 @@ const txtRamUsage = document.getElementById("txtRamUsage");
 const txtTotalProcesses = document.getElementById("txtTotalProcesses");
 const txtSearch = document.getElementById("txtSearch");
 const btnClearSearch = document.getElementById("btnClearSearch");
+const chkHideProtected = document.getElementById("chkHideProtected");
+const hideProtectedWrap = document.getElementById("hideProtectedWrap");
 const procTableBody = document.getElementById("procTableBody");
 const rulesTableBody = document.getElementById("rulesTableBody");
 const processesView = document.getElementById("processesView");
 const rulesView = document.getElementById("rulesView");
-const btnToggleRules = document.getElementById("btnToggleRules");
+const navProcesses = document.getElementById("navProcesses");
+const navRules = document.getElementById("navRules");
 const rulesBadge = document.getElementById("rulesBadge");
 const btnServiceStatus = document.getElementById("btnServiceStatus");
-const txtServiceStatus = document.getElementById("txtServiceStatus");
+const txtServiceTitle = document.getElementById("txtServiceTitle");
+const txtServiceSub = document.getElementById("txtServiceSub");
 const toastBanner = document.getElementById("toastBanner");
 
 // Modals
@@ -66,32 +73,41 @@ function renderAll() {
   const count = state.config.rules.length;
   rulesBadge.textContent = count;
   rulesBadge.classList.toggle("hidden", count === 0);
-  btnToggleRules.classList.toggle("active", state.activeTab === "rules");
 
-  btnServiceStatus.className = "service-pill " + (
+  navProcesses.classList.toggle("active", state.activeTab === "processes");
+  navRules.classList.toggle("active", state.activeTab === "rules");
+
+  btnServiceStatus.className = "service-card " + (
     !state.service_online ? "offline" : state.config.enforce_enabled ? "online" : "paused"
   );
-  txtServiceStatus.textContent = !state.service_online
+  txtServiceTitle.textContent = !state.service_online
     ? "Service Offline"
     : state.config.enforce_enabled
       ? "Auto-Enforce ON"
-      : "Paused";
+      : "Enforce Paused";
+  txtServiceSub.textContent = !state.service_online
+    ? "Start service to persist"
+    : "Click to toggle";
 
   if (state.activeTab === "processes") {
     processesView.classList.remove("hidden");
     rulesView.classList.add("hidden");
+    hideProtectedWrap.classList.remove("hidden");
     renderProcesses();
   } else {
     processesView.classList.add("hidden");
     rulesView.classList.remove("hidden");
+    hideProtectedWrap.classList.add("hidden");
     renderRules();
   }
 }
 
 function renderProcesses() {
   const q = txtSearch.value.trim().toLowerCase();
+  const hideProt = chkHideProtected.checked;
 
   const filtered = state.processes.filter((p) => {
+    if (hideProt && p.is_protected) return false;
     if (!q) return true;
     return p.name.toLowerCase().includes(q) || String(p.pid).includes(q);
   });
@@ -118,13 +134,11 @@ function renderProcesses() {
     tdMem.textContent = `${proc.memory_mb} MB`;
     tr.appendChild(tdMem);
 
-    const tdAction = document.createElement("td");
+    const tdPrio = document.createElement("td");
     if (proc.is_protected) {
-      tdAction.textContent = "Protected";
+      tdPrio.textContent = proc.priority || "-";
+      tdPrio.style.color = "var(--text-secondary)";
     } else {
-      const wrap = document.createElement("div");
-      wrap.className = "action-cell";
-
       const sel = document.createElement("select");
       sel.className = "prio-select";
       const cur = proc.priority || "Normal";
@@ -144,19 +158,24 @@ function renderProcesses() {
           saveAndApplyRule(proc.name, null, chosen, proc.pid);
         }
       });
+      tdPrio.appendChild(sel);
+    }
+    tr.appendChild(tdPrio);
 
+    const tdCores = document.createElement("td");
+    if (proc.is_protected) {
+      tdCores.textContent = "Protected";
+      tdCores.style.color = "var(--text-secondary)";
+    } else {
       const btn = document.createElement("button");
       btn.className = "ghost-btn";
       btn.textContent = "⚙ Cores";
       btn.addEventListener("click", () => {
         openAffinityModal(proc.name, proc.pid, proc.affinity_mask);
       });
-
-      wrap.appendChild(sel);
-      wrap.appendChild(btn);
-      tdAction.appendChild(wrap);
+      tdCores.appendChild(btn);
     }
-    tr.appendChild(tdAction);
+    tr.appendChild(tdCores);
 
     frag.appendChild(tr);
   }
@@ -206,7 +225,7 @@ function openAffinityModal(processName, pid, initialMask) {
 
   state.affinityTarget = { processName, pid, cores };
   affinityTargetName.textContent = pid
-    ? `Configure cores for ${processName}`
+    ? `Configure cores for ${processName} (PID ${pid})`
     : `Rule for ${processName} (Auto-Start)`;
 
   renderCoreTiles();
@@ -248,27 +267,31 @@ function escapeHtml(str) {
     .replaceAll(">", "&gt;");
 }
 
-// Event Listeners
-document.getElementById("btnRefresh").addEventListener("click", () => {
-  txtSearch.value = "";
-  btnClearSearch.classList.add("hidden");
-  refreshAll();
+// Titlebar Controls
+document.getElementById("btnMinimize").addEventListener("click", () => appWindow.minimize());
+document.getElementById("btnMaximize").addEventListener("click", () => appWindow.toggleMaximize());
+document.getElementById("btnClose").addEventListener("click", () => appWindow.close());
+
+// Navigation & Toolbar
+navProcesses.addEventListener("click", () => {
+  state.activeTab = "processes";
+  renderAll();
 });
+navRules.addEventListener("click", () => {
+  state.activeTab = "rules";
+  renderAll();
+});
+document.getElementById("btnRefresh").addEventListener("click", () => refreshAll());
+chkHideProtected.addEventListener("change", renderProcesses);
 
 txtSearch.addEventListener("input", () => {
   btnClearSearch.classList.toggle("hidden", txtSearch.value.length === 0);
   renderProcesses();
 });
-
 btnClearSearch.addEventListener("click", () => {
   txtSearch.value = "";
   btnClearSearch.classList.add("hidden");
   renderProcesses();
-});
-
-btnToggleRules.addEventListener("click", () => {
-  state.activeTab = state.activeTab === "processes" ? "rules" : "processes";
-  renderAll();
 });
 
 document.getElementById("btnAddRule").addEventListener("click", async () => {
