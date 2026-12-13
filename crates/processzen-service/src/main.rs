@@ -120,8 +120,8 @@ fn run_engine(existing_state: Option<Arc<SharedState>>) {
 fn pipe_server_loop(state: Arc<SharedState>, store: Arc<ConfigStore>) {
     use std::ffi::OsStr;
     use std::os::windows::ffi::OsStrExt;
-    use windows::core::{PCWSTR, PVOID};
-    use windows::Win32::Foundation::{CloseHandle, LocalFree, HANDLE, HLOCAL};
+    use windows::core::PCWSTR;
+    use windows::Win32::Foundation::{CloseHandle, LocalFree, HLOCAL};
     use windows::Win32::Security::Authorization::{
         ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
     };
@@ -163,7 +163,7 @@ fn pipe_server_loop(state: Arc<SharedState>, store: Arc<ConfigStore>) {
     };
 
     while !state.shutdown.load(Ordering::SeqCst) {
-        let pipe = unsafe {
+        let handle = unsafe {
             CreateNamedPipeW(
                 PCWSTR(pipe_wide.as_ptr()),
                 PIPE_ACCESS_DUPLEX,
@@ -176,10 +176,10 @@ fn pipe_server_loop(state: Arc<SharedState>, store: Arc<ConfigStore>) {
             )
         };
 
-        let Ok(handle) = pipe else {
+        if handle.is_invalid() {
             std::thread::sleep(Duration::from_millis(500));
             continue;
-        };
+        }
 
         let connected = unsafe { ConnectNamedPipe(handle, None) }.is_ok();
         if connected || unsafe { windows::Win32::Foundation::GetLastError() } == windows::Win32::Foundation::ERROR_PIPE_CONNECTED {
@@ -201,7 +201,7 @@ fn pipe_server_loop(state: Arc<SharedState>, store: Arc<ConfigStore>) {
 
     if has_sd && !sd.0.is_null() {
         unsafe {
-            let _ = LocalFree(HLOCAL(sd.0 as PVOID));
+            let _ = LocalFree(HLOCAL(sd.0));
         }
     }
 }

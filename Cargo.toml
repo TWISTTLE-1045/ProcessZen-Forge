@@ -11,7 +11,6 @@ version = "1.0.0"
 edition = "2021"
 authors = ["TWISTTLE-1045 <sift00a@gmail.com>"]
 license = "MIT"
-repository = "https://github.com/TWISTTLE-1045/ProcessZen-Forge"
 
 [profile.release]
 opt-level = "s"
