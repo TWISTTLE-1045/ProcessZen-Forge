@@ -1,9 +1,6 @@
 fn main() {
-    #[cfg(windows)]
-    {
-        let mut res = winresource::WindowsResource::new();
-        res.set_icon("../../assets/ProcessZen.ico");
-        res.set_manifest_file("app.manifest");
-        let _ = res.compile();
-    }
+    let mut windows = tauri_build::WindowsAttributes::new();
+    windows = windows.app_manifest(include_str!("app.manifest"));
+    let attrs = tauri_build::Attributes::new().windows_attributes(windows);
+    tauri_build::try_build(attrs).expect("failed to run tauri-build");
 }

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ProcessZen Forge",
+  "version": "1.0.0",
+  "identifier": "com.zensoft.processzen.forge",
+  "build": {
+    "frontendDist": "./frontend"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "ProcessZen Forge",
+        "width": 1000,
+        "height": 700,
+        "minWidth": 820,
+        "minHeight": 560,
+        "decorations": false,
+        "transparent": true,
+        "center": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "../../assets/ProcessZen.ico",
+      "../../assets/ProcessZen.png"
+    ]
+  }
+}

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcessZen Forge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="window-frame">
+    <!-- TOP HEADER -->
+    <header class="top-bar" data-tauri-drag-region>
+      <div class="top-left" data-tauri-drag-region>
+        <div class="logo-card" data-tauri-drag-region title="ProcessZen Forge">
+          <img src="logo.png" alt="ProcessZen" class="logo-img" data-tauri-drag-region />
+        </div>
+
+        <button id="btnAddRule" class="circle-btn" title="Add a new custom process rule">
+          <svg viewBox="0 0 24 24" class="icon-svg">
+            <path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M11,15V12H9V15H6V17H9V20H11V17H14V15H11Z" />
+          </svg>
+        </button>
+
+        <button id="btnToggleRules" class="pill-btn" title="View saved Auto-Enforce rules">
+          <span id="rulesBtnLabel">Rules (0)</span>
+        </button>
+      </div>
+
+      <!-- CENTER SEARCH -->
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" class="search-icon">
+          <path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z" />
+        </svg>
+        <input id="txtSearch" type="text" placeholder="Type a name or PID..." autocomplete="off" />
+        <button id="btnClearSearch" class="clear-search-btn hidden" title="Clear search">✕</button>
+      </div>
+
+      <!-- RIGHT CONTROLS -->
+      <div class="top-right" data-tauri-drag-region>
+        <button id="btnRefresh" class="circle-btn" title="Refresh process list">
+          <svg viewBox="0 0 24 24" class="icon-svg">
+            <path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35" />
+          </svg>
+        </button>
+
+        <div class="win-controls">
+          <button id="btnMinimize" class="win-btn" title="Minimize">
+            <svg viewBox="0 0 24 24" class="icon-svg-sm">
+              <path d="M19,13H5V11H19V13Z" />
+            </svg>
+          </button>
+          <button id="btnClose" class="win-btn close-btn" title="Close UI (Service stays running)">
+            <svg viewBox="0 0 24 24" class="icon-svg-sm">
+              <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- STATS CARDS -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-bar blue"></div>
+        <svg viewBox="0 0 24 24" class="stat-icon">
+          <path d="M9,3V5H7A2,2 0 0,0 5,7V9H3V11H5V13H3V15H5V17A2,2 0 0,0 7,19H9V21H11V19H13V21H15V19H17A2,2 0 0,0 19,17V15H21V13H19V11H21V9H19V7A2,2 0 0,0 17,5H15V3H13V5H11V3H9M7,7H17V17H7V7M9,9V15H15V9H9Z" />
+        </svg>
+        <div class="stat-text">
+          <div id="txtCpuUsage" class="stat-value">0.00 %</div>
+          <div class="stat-label">CPU USAGE</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-bar yellow"></div>
+        <svg viewBox="0 0 24 24" class="stat-icon">
+          <path d="M2,7H4.5V17H3V8.5H2M22,7V16H21V17H19V16H17V17H15V16H13V17H11V16H9V17H7V16H6V7H22M19,9H17V14H19V9M15,9H13V14H15V9M11,9H9V14H11V9Z" />
+        </svg>
+        <div class="stat-text">
+          <div id="txtRamUsage" class="stat-value">0.00 GB</div>
+          <div id="txtRamLabel" class="stat-label">MEMORY</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-bar green"></div>
+        <svg viewBox="0 0 24 24" class="stat-icon">
+          <path d="M12,16L19.36,10.27L21,9L12,2L3,9L4.63,10.27M12,18.54L4.62,12.81L3,14.07L12,21.07L21,14.07L19.37,12.8L12,18.54Z" />
+        </svg>
+        <div class="stat-text">
+          <div id="txtTotalProcesses" class="stat-value">0</div>
+          <div class="stat-label">PROCESSES</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN DATA CARD -->
+    <section class="grid-card">
+      <div class="grid-toolbar">
+        <div class="toolbar-left">
+          <span id="viewTitle" class="toolbar-title">Running Processes</span>
+          <label id="hideProtectedWrap" class="chk-label">
+            <input id="chkHideProtected" type="checkbox" />
+            <span>Hide OS protected</span>
+          </label>
+        </div>
+
+        <div class="toolbar-right">
+          <button id="btnServiceStatus" class="service-pill offline" title="Click to toggle Auto-Enforce">
+            <span class="dot"></span>
+            <span id="txtServiceStatus">Service: Checking...</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="processesView" class="table-wrap">
+        <table class="proc-table">
+          <thead>
+            <tr>
+              <th>Process Name</th>
+              <th class="col-pid">PID</th>
+              <th class="col-mem">Memory</th>
+              <th class="col-prio">Priority</th>
+              <th class="col-cores">CPU Affinity</th>
+            </tr>
+          </thead>
+          <tbody id="procTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="rulesView" class="table-wrap hidden">
+        <table class="proc-table">
+          <thead>
+            <tr>
+              <th>Process Name</th>
+              <th>Priority</th>
+              <th>Affinity Mask</th>
+              <th class="col-cores">Action</th>
+            </tr>
+          </thead>
+          <tbody id="rulesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FOOTER STATUS -->
+    <footer class="footer-bar">
+      <span id="txtStatusBanner">Close anytime while gaming — ProcessZen Service enforces your rules in the background.</span>
+    </footer>
+  </div>
+
+  <!-- CPU AFFINITY MODAL (Matches AffinityWindow.xaml) -->
+  <div id="affinityOverlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Set CPU Affinity</div>
+          <div id="affinityTargetName" class="modal-subtitle">Configure cores</div>
+        </div>
+        <button id="btnAffinityClose" class="win-btn close-btn">✕</button>
+      </div>
+
+      <div class="preset-row">
+        <button id="btnCoresAll" class="popout-btn">All</button>
+        <button id="btnCoresEven" class="popout-btn">Even</button>
+        <button id="btnCoresOdd" class="popout-btn">Odd</button>
+      </div>
+
+      <div id="coresGrid" class="cores-grid"></div>
+
+      <div class="modal-footer">
+        <span id="txtCoreSummary" class="core-summary">0 of 0 cores selected</span>
+        <div class="modal-actions">
+          <button id="btnAffinityCancel" class="popout-btn">Cancel</button>
+          <button id="btnAffinityApply" class="accent-btn">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REALTIME WARNING MODAL -->
+  <div id="realtimeOverlay" class="modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">⚠ Realtime Priority Warning</div>
+      </div>
+      <p id="realtimeMsg" class="modal-body-text"></p>
+      <div class="modal-footer">
+        <div class="modal-actions">
+          <button id="btnRealtimeUseHigh" class="accent-btn">Use High (Safe)</button>
+          <button id="btnRealtimeProceed" class="popout-btn">Proceed Realtime</button>
+          <button id="btnRealtimeCancel" class="popout-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
