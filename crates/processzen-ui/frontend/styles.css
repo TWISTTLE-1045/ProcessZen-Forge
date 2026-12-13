@@ -24,7 +24,7 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
-  background: transparent;
+  background: var(--bg-window);
   overflow: hidden;
   color: var(--text-primary);
 }
@@ -37,12 +37,10 @@ html, body {
   width: 100%;
   height: 100%;
   background: var(--bg-window);
-  border-radius: 40px;
-  border: 1px solid var(--border-thick);
-  padding: 20px;
+  padding: 18px 20px 20px 20px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 /* TOP BAR */
@@ -129,28 +127,30 @@ html, body {
   justify-content: center;
 }
 
-.service-dot-btn {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+.service-pill {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
   background: var(--bg-surface);
   border: 1px solid var(--border-thick);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
   cursor: pointer;
-  padding: 0;
 }
 
-.service-dot-btn .dot {
+.service-pill .dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
 }
 
-.service-dot-btn.online .dot { background: var(--accent-green); }
-.service-dot-btn.paused .dot { background: var(--accent-yellow); }
-.service-dot-btn.offline .dot { background: var(--close-red); }
+.service-pill.online .dot { background: var(--accent-green); }
+.service-pill.paused .dot { background: var(--accent-yellow); }
+.service-pill.offline .dot { background: var(--close-red); }
 
 .search-box {
   width: 430px;

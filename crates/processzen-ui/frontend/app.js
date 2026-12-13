@@ -1,8 +1,5 @@
 const { invoke } = window.__TAURI__.core;
-const { getCurrentWindow } = window.__TAURI__.window;
 const { open } = window.__TAURI__.dialog;
-
-const appWindow = getCurrentWindow();
 
 let state = {
   stats: { cpu_percent: 0, used_ram_gb: 0, total_ram_gb: 0, logical_cores: 8 },
@@ -29,6 +26,7 @@ const rulesView = document.getElementById("rulesView");
 const btnToggleRules = document.getElementById("btnToggleRules");
 const rulesBadge = document.getElementById("rulesBadge");
 const btnServiceStatus = document.getElementById("btnServiceStatus");
+const txtServiceStatus = document.getElementById("txtServiceStatus");
 const toastBanner = document.getElementById("toastBanner");
 
 // Modals
@@ -70,14 +68,14 @@ function renderAll() {
   rulesBadge.classList.toggle("hidden", count === 0);
   btnToggleRules.classList.toggle("active", state.activeTab === "rules");
 
-  btnServiceStatus.className = "service-dot-btn " + (
+  btnServiceStatus.className = "service-pill " + (
     !state.service_online ? "offline" : state.config.enforce_enabled ? "online" : "paused"
   );
-  btnServiceStatus.title = !state.service_online
-    ? "Service: Offline"
+  txtServiceStatus.textContent = !state.service_online
+    ? "Service Offline"
     : state.config.enforce_enabled
-      ? "Service: Auto-Enforce ON (Click to pause)"
-      : "Service: Paused (Click to enable)";
+      ? "Auto-Enforce ON"
+      : "Paused";
 
   if (state.activeTab === "processes") {
     processesView.classList.remove("hidden");
@@ -251,8 +249,6 @@ function escapeHtml(str) {
 }
 
 // Event Listeners
-document.getElementById("btnMinimize").addEventListener("click", () => appWindow.minimize());
-document.getElementById("btnClose").addEventListener("click", () => appWindow.close());
 document.getElementById("btnRefresh").addEventListener("click", () => {
   txtSearch.value = "";
   btnClearSearch.classList.add("hidden");
