@@ -229,7 +229,7 @@ button:focus-visible {
 
 .nav-item.active svg {
   fill: #0078d4;
-  stroke: #60a5fa;
+  stroke: #ffffff;
   stroke-width: 1.8;
 }
 
@@ -237,7 +237,7 @@ button:focus-visible {
 .nav-item.active svg path,
 .nav-item.active svg circle {
   fill: #0078d4;
-  stroke: #60a5fa;
+  stroke: #ffffff;
 }
 
 .nav-icon {
