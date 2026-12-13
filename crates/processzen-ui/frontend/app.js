@@ -298,10 +298,6 @@ document.getElementById("btnMinimize").addEventListener("click", (e) => {
   e.currentTarget.blur();
   appWindow.minimize();
 });
-document.getElementById("btnMaximize").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  appWindow.toggleMaximize();
-});
 document.getElementById("btnClose").addEventListener("click", () => appWindow.close());
 btnTopStatus.addEventListener("click", toggleAutoEnforce);
 
