@@ -164,20 +164,19 @@ button:focus-visible {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.shield-wrap.online .shield-svg { fill: #ffffff; }
-.shield-wrap.paused .shield-svg { fill: #a0a0a0; }
-.shield-wrap.offline .shield-svg { fill: #666666; }
+.shield-wrap.online .shield-svg { fill: var(--green); }
+.shield-wrap.paused .shield-svg { fill: var(--amber); }
+.shield-wrap.offline .shield-svg { fill: var(--red); }
 
 .shield-svg {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
 }
 
 .nav-list {
@@ -208,7 +207,7 @@ button:focus-visible {
 }
 
 .nav-item.active {
-  background: var(--bg-active);
+  background: #0d233a;
   color: #ffffff;
   font-weight: 600;
 }
@@ -220,7 +219,11 @@ button:focus-visible {
   top: 0;
   bottom: 0;
   width: 3px;
-  background: #ffffff;
+  background: #0078d4;
+}
+
+.nav-item.active .nav-icon {
+  fill: #3b82f6;
 }
 
 .nav-icon {
@@ -303,9 +306,9 @@ button:focus-visible {
 }
 
 .banner-icon {
-  width: 22px;
-  height: 22px;
-  fill: #ffffff;
+  width: 24px;
+  height: 24px;
+  fill: #3b82f6;
 }
 
 /* 2x3 MONOCHROME QUICK TILES */
@@ -342,16 +345,14 @@ button:focus-visible {
 }
 
 .quick-tile.dashed:hover {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.04);
+  border-color: #0078d4;
+  background: rgba(0, 120, 212, 0.08);
 }
 
 .tile-circle {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #2c2c2c !important;
-  border: 1px solid #3c3c3c;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -363,10 +364,16 @@ button:focus-visible {
   fill: #ffffff;
 }
 
+.tile-circle.blue { background: #1d4ed8; }
+.tile-circle.indigo { background: #3b82f6; }
+.tile-circle.green { background: #059669; }
+.tile-circle.teal { background: #0284c7; }
+.tile-circle.amber { background: #d97706; }
+
 .tile-diamond {
   width: 32px;
   height: 32px;
-  border: 1.5px solid #e5e5e5;
+  border: 1.8px solid #0078d4;
   border-radius: 7px;
   transform: rotate(45deg);
   display: flex;
@@ -377,8 +384,8 @@ button:focus-visible {
 .tile-diamond span {
   transform: rotate(-45deg);
   font-size: 20px;
-  font-weight: 500;
-  color: #ffffff;
+  font-weight: 600;
+  color: #0078d4;
   line-height: 1;
 }
 
@@ -457,16 +464,16 @@ button:focus-visible {
   height: 32px;
   padding: 0 15px;
   border-radius: 6px;
-  background: #ffffff;
+  background: #0078d4;
   border: none;
-  color: #121212;
+  color: #ffffff;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .btn-primary:hover {
-  background: #e2e2e2;
+  background: #106ebe;
 }
 
 .table-panel {
@@ -681,7 +688,7 @@ button:focus-visible {
 }
 
 .core-tile:hover { background: var(--bg-card-hover); }
-.core-tile.active { background: #2d2d2d; border-color: #ffffff; }
+.core-tile.active { background: #0d233a; border-color: #0078d4; }
 .core-tile .core-lbl { font-size: 9.5px; font-weight: 600; color: var(--text-secondary); }
 .core-tile .core-num { font-size: 19px; font-weight: 700; color: var(--text-secondary); }
 .core-tile.active .core-num { color: #ffffff; }
@@ -693,8 +700,8 @@ button:focus-visible {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: #ffffff;
-  color: #121212;
+  background: #0078d4;
+  color: #ffffff;
   font-size: 10px;
   font-weight: 800;
   display: none;
