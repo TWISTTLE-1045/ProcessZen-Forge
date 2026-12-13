@@ -10,6 +10,8 @@ let state = {
   service_online: false,
   config: { enforce_enabled: true, rules: [] },
   activeTab: "dashboard",
+  hideOsProtected: true,
+  realtimeWarn: true,
   affinityTarget: null,
   realtimeTarget: null,
 };
@@ -43,7 +45,10 @@ const txtSearch = document.getElementById("txtSearch");
 const btnClearSearch = document.getElementById("btnClearSearch");
 const procTableBody = document.getElementById("procTableBody");
 const rulesTableBody = document.getElementById("rulesTableBody");
-const toastBanner = document.getElementById("toastBanner");
+const swAutoEnforce = document.getElementById("swAutoEnforce");
+const swHideOs = document.getElementById("swHideOs");
+const swRealtimeWarn = document.getElementById("swRealtimeWarn");
+const txtAboutSvc = document.getElementById("txtAboutSvc");
 
 // Modals
 const affinityOverlay = document.getElementById("affinityOverlay");
@@ -84,7 +89,7 @@ async function refreshAll() {
 }
 
 function renderAll() {
-  const manageableCount = state.processes.filter((p) => !p.is_protected).length;
+  const manageableCount = state.processes.filter((p) => !state.hideOsProtected || !p.is_protected).length;
   const rulesCount = state.config.rules.length;
   const statusClass = !state.service_online
     ? "offline"
@@ -115,6 +120,10 @@ function renderAll() {
       ? "Auto-Enforce: ON"
       : "Auto-Enforce: OFF";
 
+  swAutoEnforce.checked = state.service_online && state.config.enforce_enabled;
+  swAutoEnforce.disabled = !state.service_online;
+  txtAboutSvc.textContent = state.service_online ? "Service Online" : "Service Offline";
+
   if (state.activeTab === "processes") {
     renderProcesses();
   } else if (state.activeTab === "rules") {
@@ -125,7 +134,7 @@ function renderAll() {
 function renderProcesses() {
   const q = txtSearch.value.trim().toLowerCase();
   const filtered = state.processes.filter((p) => {
-    if (p.is_protected) return false;
+    if (state.hideOsProtected && p.is_protected) return false;
     if (!q) return true;
     return p.name.toLowerCase().includes(q) || String(p.pid).includes(q);
   });
@@ -147,36 +156,46 @@ function renderProcesses() {
     tr.appendChild(tdMem);
 
     const tdPrio = document.createElement("td");
-    const sel = document.createElement("select");
-    sel.className = "prio-select";
-    const cur = proc.priority || "Normal";
-    for (const p of PRIORITIES) {
-      const opt = document.createElement("option");
-      opt.value = p;
-      opt.textContent = p;
-      if (p.toLowerCase() === cur.toLowerCase()) opt.selected = true;
-      sel.appendChild(opt);
-    }
-    sel.addEventListener("change", () => {
-      const chosen = sel.value;
-      if (chosen === "Realtime") {
-        sel.value = cur;
-        openRealtimeModal(proc.name, proc.pid);
-      } else {
-        saveAndApplyRule(proc.name, null, chosen, proc.pid);
+    if (proc.is_protected) {
+      tdPrio.textContent = proc.priority || "-";
+      tdPrio.style.color = "var(--text-secondary)";
+    } else {
+      const sel = document.createElement("select");
+      sel.className = "prio-select";
+      const cur = proc.priority || "Normal";
+      for (const p of PRIORITIES) {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        if (p.toLowerCase() === cur.toLowerCase()) opt.selected = true;
+        sel.appendChild(opt);
       }
-    });
-    tdPrio.appendChild(sel);
+      sel.addEventListener("change", () => {
+        const chosen = sel.value;
+        if (chosen === "Realtime" && state.realtimeWarn) {
+          sel.value = cur;
+          openRealtimeModal(proc.name, proc.pid);
+        } else {
+          saveAndApplyRule(proc.name, null, chosen, proc.pid);
+        }
+      });
+      tdPrio.appendChild(sel);
+    }
     tr.appendChild(tdPrio);
 
     const tdCores = document.createElement("td");
-    const btn = document.createElement("button");
-    btn.className = "ghost-btn";
-    btn.textContent = "⚙ Cores";
-    btn.addEventListener("click", () => {
-      openAffinityModal(proc.name, proc.pid, proc.affinity_mask);
-    });
-    tdCores.appendChild(btn);
+    if (proc.is_protected) {
+      tdCores.textContent = "Protected";
+      tdCores.style.color = "var(--text-secondary)";
+    } else {
+      const btn = document.createElement("button");
+      btn.className = "ghost-btn";
+      btn.textContent = "⚙ Cores";
+      btn.addEventListener("click", () => {
+        openAffinityModal(proc.name, proc.pid, proc.affinity_mask);
+      });
+      tdCores.appendChild(btn);
+    }
     tr.appendChild(tdCores);
 
     frag.appendChild(tr);
@@ -318,10 +337,37 @@ document.getElementById("tileRefresh").addEventListener("click", async () => {
 document.getElementById("tileSettings").addEventListener("click", () => switchTab("settings"));
 document.getElementById("tileAddRule").addEventListener("click", pickExeAndAddRule);
 
-// Sub-view buttons
+// Sub-view buttons & Settings
 document.getElementById("btnRefreshProc").addEventListener("click", refreshAll);
 document.getElementById("btnRulesAdd").addEventListener("click", pickExeAndAddRule);
-document.getElementById("btnSettingsToggle").addEventListener("click", toggleAutoEnforce);
+
+const sTabs = {
+  general: [document.getElementById("stabGeneral"), document.getElementById("spaneGeneral")],
+  safety: [document.getElementById("stabSafety"), document.getElementById("spaneSafety")],
+  about: [document.getElementById("stabAbout"), document.getElementById("spaneAbout")],
+};
+Object.keys(sTabs).forEach((k) => {
+  sTabs[k][0].addEventListener("click", () => {
+    Object.keys(sTabs).forEach((other) => {
+      sTabs[other][0].classList.toggle("active", other === k);
+      sTabs[other][1].classList.toggle("hidden", other !== k);
+    });
+  });
+});
+
+swAutoEnforce.addEventListener("change", toggleAutoEnforce);
+swHideOs.addEventListener("change", () => {
+  state.hideOsProtected = swHideOs.checked;
+  renderAll();
+});
+swRealtimeWarn.addEventListener("change", () => {
+  state.realtimeWarn = swRealtimeWarn.checked;
+});
+document.getElementById("btnSettingsOpenRules").addEventListener("click", () => switchTab("rules"));
+document.getElementById("btnAboutRefresh").addEventListener("click", async () => {
+  await refreshAll();
+  setBanner(state.service_online ? "Service is online" : "Service is offline", !state.service_online);
+});
 
 txtSearch.addEventListener("input", () => {
   btnClearSearch.classList.toggle("hidden", txtSearch.value.length === 0);

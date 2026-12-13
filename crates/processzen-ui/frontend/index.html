@@ -185,33 +185,108 @@
 
         <!-- 4. SETTINGS VIEW -->
         <section id="viewSettings" class="view-pane hidden">
-          <div class="pane-header">
-            <h2>Safety & Settings</h2>
+          <div class="settings-header">
+            <h1>Settings</h1>
+            <div class="settings-tabs">
+              <button id="stabGeneral" class="stab active">General</button>
+              <button id="stabSafety" class="stab">Safety</button>
+              <button id="stabAbout" class="stab">About</button>
+            </div>
           </div>
 
-          <div class="settings-list">
-            <div class="setting-row">
+          <div id="spaneGeneral" class="settings-rows">
+            <div class="s-row">
               <div>
-                <div class="setting-title">Background Auto-Enforce</div>
-                <div class="setting-desc">Automatically apply saved CPU Affinity & Priority rules every 3 seconds.</div>
+                <div class="s-title">Background Auto-Enforce</div>
+                <div class="s-desc">Automatically apply saved CPU Affinity & Priority rules from the background service.</div>
               </div>
-              <button id="btnSettingsToggle" class="btn-primary">Toggle</button>
+              <label class="switch">
+                <input id="swAutoEnforce" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
             </div>
 
-            <div class="setting-row">
+            <div class="s-row">
               <div>
-                <div class="setting-title">OS Critical Process Protection</div>
-                <div class="setting-desc">Always enabled — blocks modifying Windows core processes (System, csrss, svchost, dwm, System32).</div>
+                <div class="s-title">Hide OS Protected Processes</div>
+                <div class="s-desc">Hide critical Windows system processes from the running apps list.</div>
               </div>
-              <span class="status-tag">Active</span>
+              <label class="switch">
+                <input id="swHideOs" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
             </div>
 
-            <div class="setting-row">
+            <div class="s-row">
               <div>
-                <div class="setting-title">Zero-Overhead Gaming Mode</div>
-                <div class="setting-desc">Closing this window exits the UI completely (0 MB RAM). ProcessZen Service stays active in the background.</div>
+                <div class="s-title">Saved Game Rules</div>
+                <div class="s-desc">View or manage your persistent CPU Affinity and Priority rules.</div>
               </div>
-              <span class="status-tag">Built-in</span>
+              <button id="btnSettingsOpenRules" class="link-btn">Open Rules</button>
+            </div>
+
+            <div class="s-row">
+              <div>
+                <div class="s-title">Zero-Overhead Gaming Mode</div>
+                <div class="s-desc">Closing this window exits the UI completely (0 MB RAM) while the service stays active.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" checked disabled />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div id="spaneSafety" class="settings-rows hidden">
+            <div class="s-row">
+              <div>
+                <div class="s-title">OS Critical Process Protection</div>
+                <div class="s-desc">Blocks modifying core Windows processes (System, csrss, svchost, dwm, System32).</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" checked disabled />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="s-row">
+              <div>
+                <div class="s-title">Realtime Priority Warning</div>
+                <div class="s-desc">Show a confirmation warning before setting any process to Realtime priority.</div>
+              </div>
+              <label class="switch">
+                <input id="swRealtimeWarn" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="s-row">
+              <div>
+                <div class="s-title">Affinity Mask Validation</div>
+                <div class="s-desc">Prevents invalid or zero CPU core masks from being applied to processes.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" checked disabled />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div id="spaneAbout" class="settings-rows hidden">
+            <div class="s-row">
+              <div>
+                <div class="s-title">ProcessZen Forge</div>
+                <div class="s-desc">Version 1.0.0 — Forged in Rust + Tauri v2 for Windows 11 & Microsoft Store.</div>
+              </div>
+              <span id="txtAboutSvc" class="link-btn">Checking...</span>
+            </div>
+
+            <div class="s-row">
+              <div>
+                <div class="s-title">Service Connection</div>
+                <div class="s-desc">Communicates with ProcessZenForgeService over Named Pipe (LocalSystem).</div>
+              </div>
+              <button id="btnAboutRefresh" class="link-btn">Refresh Status</button>
             </div>
           </div>
         </section>
