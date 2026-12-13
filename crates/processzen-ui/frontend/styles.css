@@ -46,33 +46,33 @@ button:focus-visible {
   flex-direction: column;
 }
 
-/* STANDARD WINDOWS 11 SEAMLESS TITLEBAR (32px) */
+/* STANDARD WINDOWS 11 SEAMLESS TITLEBAR (38px) */
 .titlebar {
-  height: 32px;
+  height: 38px;
   background: var(--bg-titlebar);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-left: 12px;
+  padding-left: 14px;
   flex-shrink: 0;
 }
 
 .titlebar-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .titlebar-logo {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   object-fit: contain;
 }
 
 .titlebar-title {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   color: #e5e5e5;
 }
 
@@ -109,11 +109,11 @@ button:focus-visible {
 }
 
 .tb-btn {
-  width: 46px;
+  width: 48px;
   height: 100%;
   background: transparent;
   border: none;
-  color: #cccccc;
+  color: #e0e0e0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,8 +121,8 @@ button:focus-visible {
 }
 
 .tb-btn svg {
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
   fill: currentColor;
 }
 
