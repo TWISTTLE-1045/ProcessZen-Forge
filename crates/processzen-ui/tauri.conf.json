@@ -11,10 +11,10 @@
     "windows": [
       {
         "title": "ProcessZen Forge",
-        "width": 1000,
-        "height": 700,
-        "minWidth": 820,
-        "minHeight": 560,
+        "width": 860,
+        "height": 600,
+        "minWidth": 780,
+        "minHeight": 540,
         "decorations": false,
         "transparent": false,
         "shadow": true,

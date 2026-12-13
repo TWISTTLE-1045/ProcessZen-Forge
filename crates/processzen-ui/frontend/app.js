@@ -9,29 +9,40 @@ let state = {
   processes: [],
   service_online: false,
   config: { enforce_enabled: true, rules: [] },
-  activeTab: "processes",
+  activeTab: "dashboard",
   affinityTarget: null,
   realtimeTarget: null,
 };
 
 const PRIORITIES = ["Realtime", "High", "AboveNormal", "Normal", "BelowNormal", "Idle"];
 
+// Views & Nav
+const views = {
+  dashboard: document.getElementById("viewDashboard"),
+  processes: document.getElementById("viewProcesses"),
+  rules: document.getElementById("viewRules"),
+  settings: document.getElementById("viewSettings"),
+};
+
+const navs = {
+  dashboard: document.getElementById("navDashboard"),
+  processes: document.getElementById("navProcesses"),
+  rules: document.getElementById("navRules"),
+  settings: document.getElementById("navSettings"),
+};
+
 // Elements
-const txtCpuUsage = document.getElementById("txtCpuUsage");
-const txtRamUsage = document.getElementById("txtRamUsage");
-const txtTotalProcesses = document.getElementById("txtTotalProcesses");
+const btnTopStatus = document.getElementById("btnTopStatus");
+const txtTopStatus = document.getElementById("txtTopStatus");
+const shieldBadge = document.getElementById("shieldBadge");
+const heroTitle = document.getElementById("heroTitle");
+const heroSub = document.getElementById("heroSub");
+const tileRulesLabel = document.getElementById("tileRulesLabel");
+const tileEnforceLabel = document.getElementById("tileEnforceLabel");
 const txtSearch = document.getElementById("txtSearch");
 const btnClearSearch = document.getElementById("btnClearSearch");
 const procTableBody = document.getElementById("procTableBody");
 const rulesTableBody = document.getElementById("rulesTableBody");
-const processesView = document.getElementById("processesView");
-const rulesView = document.getElementById("rulesView");
-const navProcesses = document.getElementById("navProcesses");
-const navRules = document.getElementById("navRules");
-const rulesBadge = document.getElementById("rulesBadge");
-const btnServiceStatus = document.getElementById("btnServiceStatus");
-const txtServiceTitle = document.getElementById("txtServiceTitle");
-const txtServiceSub = document.getElementById("txtServiceSub");
 const toastBanner = document.getElementById("toastBanner");
 
 // Modals
@@ -50,6 +61,15 @@ function setBanner(msg, isError = false) {
   toastTimer = setTimeout(() => toastBanner.classList.add("hidden"), 3200);
 }
 
+function switchTab(tab) {
+  state.activeTab = tab;
+  Object.keys(views).forEach((k) => {
+    views[k].classList.toggle("hidden", k !== tab);
+    navs[k].classList.toggle("active", k === tab);
+  });
+  renderAll();
+}
+
 async function refreshAll() {
   try {
     const data = await invoke("get_dashboard_state");
@@ -65,43 +85,45 @@ async function refreshAll() {
 
 function renderAll() {
   const manageableCount = state.processes.filter((p) => !p.is_protected).length;
-  txtCpuUsage.textContent = `${state.stats.cpu_percent.toFixed(2)} %`;
-  txtRamUsage.textContent = `${state.stats.used_ram_gb.toFixed(2)} GB`;
-  txtTotalProcesses.textContent = `${manageableCount}`;
+  const rulesCount = state.config.rules.length;
+  const statusClass = !state.service_online
+    ? "offline"
+    : state.config.enforce_enabled
+      ? "online"
+      : "paused";
 
-  const count = state.config.rules.length;
-  rulesBadge.textContent = count;
-  rulesBadge.classList.toggle("hidden", count === 0);
+  btnTopStatus.className = `top-status-pill ${statusClass}`;
+  shieldBadge.className = `shield-wrap ${statusClass}`;
 
-  navProcesses.classList.toggle("active", state.activeTab === "processes");
-  navRules.classList.toggle("active", state.activeTab === "rules");
-
-  btnServiceStatus.className = "service-card " + (
-    !state.service_online ? "offline" : state.config.enforce_enabled ? "online" : "paused"
-  );
-  txtServiceTitle.textContent = !state.service_online
+  txtTopStatus.textContent = !state.service_online
     ? "Service Offline"
     : state.config.enforce_enabled
       ? "Auto-Enforce ON"
       : "Enforce Paused";
-  txtServiceSub.textContent = !state.service_online
-    ? "Start service to persist"
-    : "Click to toggle";
+
+  heroTitle.textContent = !state.service_online
+    ? "Service is offline"
+    : state.config.enforce_enabled
+      ? "You are optimized"
+      : "Auto-Enforce is paused";
+
+  heroSub.textContent = `CPU: ${state.stats.cpu_percent.toFixed(1)}%  •  RAM: ${state.stats.used_ram_gb.toFixed(1)} GB  •  ${manageableCount} Apps  •  ${rulesCount} Saved Rules`;
+  tileRulesLabel.textContent = `Saved Rules (${rulesCount})`;
+  tileEnforceLabel.textContent = !state.service_online
+    ? "Service Offline"
+    : state.config.enforce_enabled
+      ? "Auto-Enforce: ON"
+      : "Auto-Enforce: OFF";
 
   if (state.activeTab === "processes") {
-    processesView.classList.remove("hidden");
-    rulesView.classList.add("hidden");
     renderProcesses();
-  } else {
-    processesView.classList.add("hidden");
-    rulesView.classList.remove("hidden");
+  } else if (state.activeTab === "rules") {
     renderRules();
   }
 }
 
 function renderProcesses() {
   const q = txtSearch.value.trim().toLowerCase();
-
   const filtered = state.processes.filter((p) => {
     if (p.is_protected) return false;
     if (!q) return true;
@@ -114,12 +136,6 @@ function renderProcesses() {
 
     const tdName = document.createElement("td");
     tdName.textContent = proc.name;
-    if (proc.is_protected) {
-      const badge = document.createElement("span");
-      badge.className = "os-badge";
-      badge.textContent = "OS";
-      tdName.appendChild(badge);
-    }
     tr.appendChild(tdName);
 
     const tdPid = document.createElement("td");
@@ -131,46 +147,36 @@ function renderProcesses() {
     tr.appendChild(tdMem);
 
     const tdPrio = document.createElement("td");
-    if (proc.is_protected) {
-      tdPrio.textContent = proc.priority || "-";
-      tdPrio.style.color = "var(--text-secondary)";
-    } else {
-      const sel = document.createElement("select");
-      sel.className = "prio-select";
-      const cur = proc.priority || "Normal";
-      for (const p of PRIORITIES) {
-        const opt = document.createElement("option");
-        opt.value = p;
-        opt.textContent = p;
-        if (p.toLowerCase() === cur.toLowerCase()) opt.selected = true;
-        sel.appendChild(opt);
-      }
-      sel.addEventListener("change", () => {
-        const chosen = sel.value;
-        if (chosen === "Realtime") {
-          sel.value = cur;
-          openRealtimeModal(proc.name, proc.pid);
-        } else {
-          saveAndApplyRule(proc.name, null, chosen, proc.pid);
-        }
-      });
-      tdPrio.appendChild(sel);
+    const sel = document.createElement("select");
+    sel.className = "prio-select";
+    const cur = proc.priority || "Normal";
+    for (const p of PRIORITIES) {
+      const opt = document.createElement("option");
+      opt.value = p;
+      opt.textContent = p;
+      if (p.toLowerCase() === cur.toLowerCase()) opt.selected = true;
+      sel.appendChild(opt);
     }
+    sel.addEventListener("change", () => {
+      const chosen = sel.value;
+      if (chosen === "Realtime") {
+        sel.value = cur;
+        openRealtimeModal(proc.name, proc.pid);
+      } else {
+        saveAndApplyRule(proc.name, null, chosen, proc.pid);
+      }
+    });
+    tdPrio.appendChild(sel);
     tr.appendChild(tdPrio);
 
     const tdCores = document.createElement("td");
-    if (proc.is_protected) {
-      tdCores.textContent = "Protected";
-      tdCores.style.color = "var(--text-secondary)";
-    } else {
-      const btn = document.createElement("button");
-      btn.className = "ghost-btn";
-      btn.textContent = "⚙ Cores";
-      btn.addEventListener("click", () => {
-        openAffinityModal(proc.name, proc.pid, proc.affinity_mask);
-      });
-      tdCores.appendChild(btn);
-    }
+    const btn = document.createElement("button");
+    btn.className = "ghost-btn";
+    btn.textContent = "⚙ Cores";
+    btn.addEventListener("click", () => {
+      openAffinityModal(proc.name, proc.pid, proc.affinity_mask);
+    });
+    tdCores.appendChild(btn);
     tr.appendChild(tdCores);
 
     frag.appendChild(tr);
@@ -212,6 +218,30 @@ async function saveAndApplyRule(processName, affinityMask, priority, applyPid) {
   });
   setBanner(res.message, !res.ok);
   await refreshAll();
+}
+
+async function toggleAutoEnforce() {
+  if (!state.service_online) {
+    setBanner("ProcessZen Service is offline.", true);
+    return;
+  }
+  const res = await invoke("set_enforce_enabled", { enabled: !state.config.enforce_enabled });
+  setBanner(res.message, !res.ok);
+  await refreshAll();
+}
+
+async function pickExeAndAddRule() {
+  const selected = await open({
+    multiple: false,
+    filters: [{ name: "Executable", extensions: ["exe"] }],
+  });
+  if (selected && typeof selected === "string") {
+    const fileName = selected.split(/[\\/]/).pop().replace(/\.exe$/i, "");
+    const existing = state.config.rules.find(
+      (r) => r.process_name.toLowerCase() === fileName.toLowerCase()
+    );
+    openAffinityModal(fileName, null, existing ? existing.affinity_mask : null);
+  }
 }
 
 function openAffinityModal(processName, pid, initialMask) {
@@ -268,22 +298,30 @@ document.getElementById("btnMinimize").addEventListener("click", (e) => {
   e.currentTarget.blur();
   appWindow.minimize();
 });
-document.getElementById("btnMaximize").addEventListener("click", (e) => {
-  e.currentTarget.blur();
-  appWindow.toggleMaximize();
-});
 document.getElementById("btnClose").addEventListener("click", () => appWindow.close());
+btnTopStatus.addEventListener("click", toggleAutoEnforce);
 
-// Navigation & Toolbar
-navProcesses.addEventListener("click", () => {
-  state.activeTab = "processes";
-  renderAll();
+// Sidebar Nav
+navs.dashboard.addEventListener("click", () => switchTab("dashboard"));
+navs.processes.addEventListener("click", () => switchTab("processes"));
+navs.rules.addEventListener("click", () => switchTab("rules"));
+navs.settings.addEventListener("click", () => switchTab("settings"));
+
+// Dashboard Quick Tiles (100% real actions!)
+document.getElementById("tileProcesses").addEventListener("click", () => switchTab("processes"));
+document.getElementById("tileRules").addEventListener("click", () => switchTab("rules"));
+document.getElementById("tileToggleEnforce").addEventListener("click", toggleAutoEnforce);
+document.getElementById("tileRefresh").addEventListener("click", async () => {
+  await refreshAll();
+  setBanner("Stats & processes refreshed");
 });
-navRules.addEventListener("click", () => {
-  state.activeTab = "rules";
-  renderAll();
-});
-document.getElementById("btnRefresh").addEventListener("click", () => refreshAll());
+document.getElementById("tileSettings").addEventListener("click", () => switchTab("settings"));
+document.getElementById("tileAddRule").addEventListener("click", pickExeAndAddRule);
+
+// Sub-view buttons
+document.getElementById("btnRefreshProc").addEventListener("click", refreshAll);
+document.getElementById("btnRulesAdd").addEventListener("click", pickExeAndAddRule);
+document.getElementById("btnSettingsToggle").addEventListener("click", toggleAutoEnforce);
 
 txtSearch.addEventListener("input", () => {
   btnClearSearch.classList.toggle("hidden", txtSearch.value.length === 0);
@@ -293,27 +331,6 @@ btnClearSearch.addEventListener("click", () => {
   txtSearch.value = "";
   btnClearSearch.classList.add("hidden");
   renderProcesses();
-});
-
-document.getElementById("btnAddRule").addEventListener("click", async () => {
-  const selected = await open({
-    multiple: false,
-    filters: [{ name: "Executable", extensions: ["exe"] }],
-  });
-  if (selected && typeof selected === "string") {
-    const fileName = selected.split(/[\\/]/).pop().replace(/\.exe$/i, "");
-    const existing = state.config.rules.find(
-      (r) => r.process_name.toLowerCase() === fileName.toLowerCase()
-    );
-    openAffinityModal(fileName, null, existing ? existing.affinity_mask : null);
-  }
-});
-
-btnServiceStatus.addEventListener("click", async () => {
-  if (!state.service_online) return;
-  const res = await invoke("set_enforce_enabled", { enabled: !state.config.enforce_enabled });
-  setBanner(res.message, !res.ok);
-  await refreshAll();
 });
 
 // Affinity Modal Buttons
@@ -369,7 +386,7 @@ refreshAll();
 setInterval(() => {
   const active = document.activeElement;
   if (active && active.tagName === "SELECT") return;
-  if (state.activeTab === "processes" && affinityOverlay.classList.contains("hidden")) {
+  if (affinityOverlay.classList.contains("hidden")) {
     refreshAll();
   }
 }, 2000);
