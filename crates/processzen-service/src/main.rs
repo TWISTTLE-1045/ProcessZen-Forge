@@ -266,12 +266,17 @@ fn handle_ipc_payload(
                         let mut guard = state.config.lock().unwrap();
                         *guard = updated.clone();
                     }
-                    if let Some(pid) = apply_pid {
-                        let _ = apply_to_pid(pid, &process_name, affinity_mask, priority);
-                    }
+                    let apply_note = if let Some(pid) = apply_pid {
+                        match apply_to_pid(pid, &process_name, affinity_mask, priority) {
+                            Ok(()) => format!("Rule saved & applied to '{process_name}'"),
+                            Err(e) => format!("Rule saved for '{process_name}' (pending privilege: {e})"),
+                        }
+                    } else {
+                        format!("Rule saved for '{process_name}'")
+                    };
                     state.wake_cv.notify_all();
                     IpcResponse::Ok {
-                        message: format!("Rule saved for '{process_name}'"),
+                        message: apply_note,
                         config: Some(updated),
                     }
                 }

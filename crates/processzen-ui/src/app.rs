@@ -106,6 +106,7 @@ impl ProcessZenForgeApp {
                     if let Some(cfg) = config {
                         self.config = cfg;
                     }
+                    self.refresh_all();
                     self.status_banner = Some((message, false));
                 }
                 Ok(IpcResponse::Error { message }) => {
@@ -120,6 +121,7 @@ impl ProcessZenForgeApp {
         } else if let Some(pid) = apply_pid {
             match apply_to_pid(pid, process_name, affinity_mask, priority) {
                 Ok(()) => {
+                    self.refresh_all();
                     self.status_banner = Some((
                         format!("Applied to '{process_name}' directly (Service offline: rule not saved)"),
                         false,
