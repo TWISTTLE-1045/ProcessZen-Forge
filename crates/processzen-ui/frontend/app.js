@@ -10,7 +10,6 @@ let state = {
   service_online: false,
   config: { enforce_enabled: true, rules: [] },
   activeTab: "dashboard",
-  hideOsProtected: true,
   realtimeWarn: true,
   affinityTarget: null,
   realtimeTarget: null,
@@ -46,7 +45,6 @@ const btnClearSearch = document.getElementById("btnClearSearch");
 const procTableBody = document.getElementById("procTableBody");
 const rulesTableBody = document.getElementById("rulesTableBody");
 const swAutoEnforce = document.getElementById("swAutoEnforce");
-const swHideOs = document.getElementById("swHideOs");
 const swRealtimeWarn = document.getElementById("swRealtimeWarn");
 const txtAboutSvc = document.getElementById("txtAboutSvc");
 
@@ -89,7 +87,7 @@ async function refreshAll() {
 }
 
 function renderAll() {
-  const manageableCount = state.processes.filter((p) => !state.hideOsProtected || !p.is_protected).length;
+  const manageableCount = state.processes.filter((p) => !p.is_protected).length;
   const rulesCount = state.config.rules.length;
   const statusClass = !state.service_online
     ? "offline"
@@ -134,7 +132,7 @@ function renderAll() {
 function renderProcesses() {
   const q = txtSearch.value.trim().toLowerCase();
   const filtered = state.processes.filter((p) => {
-    if (state.hideOsProtected && p.is_protected) return false;
+    if (p.is_protected) return false;
     if (!q) return true;
     return p.name.toLowerCase().includes(q) || String(p.pid).includes(q);
   });
@@ -356,10 +354,6 @@ Object.keys(sTabs).forEach((k) => {
 });
 
 swAutoEnforce.addEventListener("change", toggleAutoEnforce);
-swHideOs.addEventListener("change", () => {
-  state.hideOsProtected = swHideOs.checked;
-  renderAll();
-});
 swRealtimeWarn.addEventListener("change", () => {
   state.realtimeWarn = swRealtimeWarn.checked;
 });
