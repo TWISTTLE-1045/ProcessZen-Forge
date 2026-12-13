@@ -1,0 +1,24 @@
+# Rust build outputs
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# IDE & OS
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# MSIX & Store packaging artifacts
+AppPackages/
+BundleArtifacts/
+*.msix
+*.msixbundle
+*.msixupload
+*.appx
+*.appxupload
+*.cer
+*.pfx
+Package.StoreAssociation.xml

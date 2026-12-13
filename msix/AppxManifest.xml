@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  IgnorableNamespaces="uap rescap desktop6">
+
+  <!-- Update Identity Name and Publisher from Microsoft Partner Center before Store submission -->
+  <Identity
+    Name="ZenSoft.ProcessZenForge"
+    Publisher="CN=ZenSoft"
+    Version="1.0.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>ProcessZen Forge</DisplayName>
+    <PublisherDisplayName>ZenSoft</PublisherDisplayName>
+    <Logo>assets\ProcessZen.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.18362.0" MaxVersionTested="10.0.22621.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application
+      Id="ProcessZenForge"
+      Executable="processzen-ui.exe"
+      EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="ProcessZen Forge"
+        Description="Ultra-lightweight Windows process affinity and priority enforcer forged in Rust."
+        BackgroundColor="#12141A"
+        Square150x150Logo="assets\ProcessZen.png"
+        Square44x44Logo="assets\ProcessZen.png" />
+
+      <Extensions>
+        <desktop6:Extension
+          Category="windows.service"
+          Executable="processzen-service.exe"
+          EntryPoint="Windows.FullTrustApplication">
+          <desktop6:Service
+            Name="ProcessZenForgeService"
+            StartupType="auto"
+            StartAccount="localSystem" />
+        </desktop6:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="packagedServices" />
+    <rescap:Capability Name="localSystemServices" />
+  </Capabilities>
+</Package>

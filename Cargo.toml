@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/processzen-core",
+    "crates/processzen-service",
+    "crates/processzen-ui",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+authors = ["TWISTTLE-1045 <sift00a@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/TWISTTLE-1045/ProcessZen-Forge"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
