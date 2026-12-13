@@ -45,7 +45,7 @@ html, body {
 
 /* SEAMLESS INTEGRATED TITLEBAR */
 .titlebar {
-  height: 38px;
+  height: 42px;
   background: var(--bg-base);
   display: flex;
   align-items: center;
@@ -58,17 +58,17 @@ html, body {
 .titlebar-left {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 }
 
 .titlebar-logo {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
 }
 
 .titlebar-title {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
   letter-spacing: 0.2px;
@@ -84,12 +84,19 @@ html, body {
   height: 100%;
   background: transparent;
   border: none;
+  outline: none;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: background 0.12s ease, color 0.12s ease;
+}
+
+.tb-btn:focus,
+.tb-btn:focus-visible,
+button:focus {
+  outline: none;
 }
 
 .tb-btn svg {
