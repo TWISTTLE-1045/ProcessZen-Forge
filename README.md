@@ -19,6 +19,14 @@
 
 **Process Zen - Forge** helps Windows users manage CPU core affinity and process priority effortlessly through a clean, modern desktop interface. Configure per-app or per-game rules once, and let the background Windows Service (`Zen Forge Service`) apply them automatically whenever those apps launch.
 
+## Screenshots
+
+| Live Hardware Monitor | Process Manager |
+| :---: | :---: |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Processes](docs/screenshots/processes.png) |
+| **Saved Rules** | **Settings** |
+| ![Saved Rules](docs/screenshots/saved-rules.png) | ![Settings](docs/screenshots/settings.png) |
+
 ## Features
 
 - **Intuitive Affinity & Priority Control** — Assign CPU cores (`All`, `Even`, `Odd`, or individual cores) and process priority with a clean visual picker.
