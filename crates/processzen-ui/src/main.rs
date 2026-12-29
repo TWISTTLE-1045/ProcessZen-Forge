@@ -11,13 +11,11 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::image::Image;
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 
 const TRAY_ID: &str = "main-tray";
-const TRAY_MENU_LABEL: &str = "tray-menu";
-const TRAY_MENU_W: f64 = 232.0;
-const TRAY_MENU_H: f64 = 200.0;
 
 struct AppState {
     cpu_sampler: Arc<Mutex<CpuSampler>>,
@@ -283,132 +281,23 @@ fn show_main_window(app: &AppHandle) {
     }
 }
 
-fn hide_tray_menu(app: &AppHandle) {
-    if let Some(menu_win) = app.get_webview_window(TRAY_MENU_LABEL) {
-        let _ = menu_win.hide();
-    }
-}
-
-fn show_tray_menu_at(app: &AppHandle, pos: PhysicalPosition<f64>) {
-    let menu_win = if let Some(w) = app.get_webview_window(TRAY_MENU_LABEL) {
-        w
-    } else {
-        let built = WebviewWindowBuilder::new(
-            app,
-            TRAY_MENU_LABEL,
-            WebviewUrl::App("tray.html".into()),
-        )
-        .title("Process Zen Tray")
-        .inner_size(TRAY_MENU_W, TRAY_MENU_H)
-        .decorations(false)
-        .transparent(true)
-        .shadow(false)
-        .resizable(false)
-        .always_on_top(true)
-        .skip_taskbar(true)
-        .visible(false)
-        .build();
-
-        match built {
-            Ok(w) => {
-                let w_clone = w.clone();
-                w.on_window_event(move |event| {
-                    if let WindowEvent::Focused(false) = event {
-                        let _ = w_clone.hide();
-                    }
-                });
-                w
-            }
-            Err(_) => return,
-        }
-    };
-
-    let scale = menu_win
-        .scale_factor()
-        .or_else(|_| {
-            app.get_webview_window("main")
-                .map(|m| m.scale_factor())
-                .unwrap_or(Ok(1.0))
-        })
-        .unwrap_or(1.0);
-
-    let w_px = (TRAY_MENU_W * scale).round() as i32;
-    let h_px = (TRAY_MENU_H * scale).round() as i32;
-    let pad = (8.0 * scale).round() as i32;
-
-    let mut x = pos.x.round() as i32 - w_px / 2;
-    let mut y = pos.y.round() as i32 - h_px - pad;
-
-    if let Ok(Some(mon)) = menu_win.current_monitor() {
-        let wa = mon.work_area();
-        let min_x = wa.position.x + pad;
-        let max_x = wa.position.x + wa.size.width as i32 - w_px - pad;
-        let min_y = wa.position.y + pad;
-        let max_y = wa.position.y + wa.size.height as i32 - h_px - pad;
-        x = x.clamp(min_x, max_x.max(min_x));
-        // Anchor neatly just above the Windows taskbar when opened from the tray/overflow area
-        if pos.y.round() as i32 >= wa.position.y + wa.size.height as i32 - (260.0 * scale).round() as i32 {
-            y = max_y.max(min_y);
-        } else if y < min_y {
-            y = (pos.y.round() as i32 + pad).clamp(min_y, max_y.max(min_y));
-        } else {
-            y = y.clamp(min_y, max_y.max(min_y));
-        }
-    }
-
-    let _ = menu_win.set_position(PhysicalPosition::new(x, y));
-    let _ = menu_win.show();
-    let _ = menu_win.set_focus();
-}
-
 #[tauri::command]
 fn set_system_tray_enabled(app: AppHandle, state: State<'_, AppState>, enabled: bool) {
     state.tray_enabled.store(enabled, Ordering::Relaxed);
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
         let _ = tray.set_visible(enabled);
     }
-    if !enabled {
-        hide_tray_menu(&app);
-    }
 }
 
 #[tauri::command]
 fn handle_close_request(app: AppHandle, state: State<'_, AppState>) {
     if state.tray_enabled.load(Ordering::Relaxed) {
-        hide_tray_menu(&app);
         if let Some(win) = app.get_webview_window("main") {
             let _ = win.hide();
         }
     } else {
         app.exit(0);
     }
-}
-
-#[tauri::command]
-fn tray_open_app(app: AppHandle) {
-    hide_tray_menu(&app);
-    show_main_window(&app);
-}
-
-#[tauri::command]
-fn tray_open_settings(app: AppHandle) {
-    hide_tray_menu(&app);
-    show_main_window(&app);
-    let _ = app.emit("navigate-tab", "settings");
-}
-
-#[tauri::command]
-fn tray_hide_menu(app: AppHandle) {
-    hide_tray_menu(&app);
-}
-
-#[tauri::command]
-fn tray_exit_app(app: AppHandle) {
-    hide_tray_menu(&app);
-    if let Some(tray) = app.tray_by_id(TRAY_ID) {
-        let _ = tray.set_visible(false);
-    }
-    app.exit(0);
 }
 
 fn main() {
@@ -440,27 +329,42 @@ fn main() {
                 .ok()
                 .or_else(|| app.default_window_icon().cloned());
 
+            let item_open = MenuItem::with_id(app, "tray_open", "Open App", true, None::<&str>)?;
+            let item_settings =
+                MenuItem::with_id(app, "tray_settings", "Settings", true, None::<&str>)?;
+            let sep = PredefinedMenuItem::separator(app)?;
+            let item_exit = MenuItem::with_id(app, "tray_exit", "Exit App", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&item_open, &item_settings, &sep, &item_exit])?;
+
             let mut builder = TrayIconBuilder::with_id(TRAY_ID)
                 .tooltip("Process Zen - Forge")
-                .on_tray_icon_event(|tray, event| match event {
-                    TrayIconEvent::Click {
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "tray_open" => {
+                        show_main_window(app);
+                    }
+                    "tray_settings" => {
+                        show_main_window(app);
+                        let _ = app.emit("navigate-tab", "settings");
+                    }
+                    "tray_exit" => {
+                        if let Some(tray) = app.tray_by_id(TRAY_ID) {
+                            let _ = tray.set_visible(false);
+                        }
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
                         button: MouseButton::Left,
                         button_state: MouseButtonState::Up,
                         ..
-                    } => {
-                        let app = tray.app_handle();
-                        hide_tray_menu(app);
-                        show_main_window(app);
+                    } = event
+                    {
+                        show_main_window(tray.app_handle());
                     }
-                    TrayIconEvent::Click {
-                        button: MouseButton::Right,
-                        button_state: MouseButtonState::Up,
-                        position,
-                        ..
-                    } => {
-                        show_tray_menu_at(tray.app_handle(), position);
-                    }
-                    _ => {}
                 });
 
             if let Some(ic) = icon {
@@ -488,11 +392,7 @@ fn main() {
             remove_rule,
             set_enforce_enabled,
             set_system_tray_enabled,
-            handle_close_request,
-            tray_open_app,
-            tray_open_settings,
-            tray_hide_menu,
-            tray_exit_app
+            handle_close_request
         ])
         .run(tauri::generate_context!())
         .expect("error while running Process Zen - Forge");
