@@ -12,7 +12,7 @@ use windows_service::service::{
 use windows_service::service_control_handler::{self, ServiceControlHandlerResult};
 use windows_service::{define_windows_service, service_dispatcher};
 
-const SERVICE_NAME: &str = "ProcessZenForgeService";
+const SERVICE_NAME: &str = "Zen Forge Service";
 
 struct SharedState {
     config: Mutex<AppConfig>,

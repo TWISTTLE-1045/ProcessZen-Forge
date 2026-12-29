@@ -1,4 +1,4 @@
-# ⚡ ProcessZen Forge
+# ⚡ Process Zen - Forge
 
 An ultra-lightweight Windows Process Affinity & Priority Enforcer **forged in Rust**, designed for Microsoft Store (MSIX) compliance and zero-overhead gaming.
 
@@ -6,7 +6,21 @@ An ultra-lightweight Windows Process Affinity & Priority Enforcer **forged in Ru
 
 - **`processzen-core`**: Shared Win32 process engine, JSON config store, Named Pipe IPC, and **hardcoded OS safety guardrails** (blocks critical Windows processes, invalid affinity masks, and warns on `Realtime` priority).
 - **`processzen-service`**: Lightweight `LocalSystem` Windows Service (`ProcessZenForgeService`) that persists and enforces rules at boot and on elevated/Admin games.
-- **`processzen-ui`**: Native `egui` (`eframe`) desktop configurator running as **`asInvoker`** (no UAC prompt at launch). Close the window anytime while gaming for **0% UI overhead** while the background service keeps enforcing your rules.
+- **`processzen-ui`**: Lightweight Tauri v2 desktop configurator running as **`asInvoker`** (no UAC prompt at launch). Close the window anytime while gaming for **0% UI overhead** while the background service keeps enforcing your rules.
+
+## Project Structure
+
+```text
+├── assets/                     # App icons (.ico, .png) for MSIX & Tauri bundle
+├── crates/
+│   ├── processzen-core/        # Win32 process engine, config, IPC & OS safety guardrails
+│   ├── processzen-service/     # LocalSystem Windows Service (ProcessZenForgeService)
+│   └── processzen-ui/          # Tauri v2 desktop UI
+│       ├── capabilities/       # Tauri v2 permission capabilities
+│       ├── frontend/           # Local offline UI (index.html, styles/, scripts/, vendor/, assets/)
+│       └── src/                # Rust Tauri commands & setup
+└── msix/                       # Microsoft Store AppxManifest.xml
+```
 
 ## Prerequisites
 

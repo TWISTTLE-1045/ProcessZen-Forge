@@ -36,6 +36,8 @@ const PROTECTED_PROCESS_NAMES: &[&str] = &[
     "processzen",
     "processzen-ui",
     "processzen-service",
+    "processzenforge",
+    "zenforgeservice",
     "process zen",
     "process zen.service",
 ];
@@ -179,8 +181,8 @@ mod tests {
     fn allows_normal_games() {
         assert!(!is_protected_process(
             Some(8888),
-            "Cyberpunk2077.exe",
-            Some(r"D:\Games\Cyberpunk 2077\bin\x64\Cyberpunk2077.exe")
+            "SampleGame.exe",
+            Some(r"D:\Games\SampleGame\bin\x64\SampleGame.exe")
         ));
     }
 

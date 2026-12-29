@@ -5,6 +5,10 @@ edition.workspace = true
 authors.workspace = true
 license.workspace = true
 
+[[bin]]
+name = "ZenForgeService"
+path = "src/main.rs"
+
 [dependencies]
 processzen-core = { path = "../processzen-core" }
 serde_json = "1"

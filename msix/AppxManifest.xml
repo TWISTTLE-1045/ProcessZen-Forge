@@ -14,9 +14,9 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>ProcessZen Forge</DisplayName>
+    <DisplayName>Process Zen - Forge</DisplayName>
     <PublisherDisplayName>ZenSoft</PublisherDisplayName>
-    <Logo>assets\ProcessZen.png</Logo>
+    <Logo>assets\StoreLogo.png</Logo>
   </Properties>
 
   <Dependencies>
@@ -30,22 +30,22 @@
   <Applications>
     <Application
       Id="ProcessZenForge"
-      Executable="processzen-ui.exe"
+      Executable="ProcessZenForge.exe"
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="ProcessZen Forge"
+        DisplayName="Process Zen - Forge"
         Description="Ultra-lightweight Windows process affinity and priority enforcer forged in Rust."
-        BackgroundColor="#12141A"
-        Square150x150Logo="assets\ProcessZen.png"
-        Square44x44Logo="assets\ProcessZen.png" />
+        BackgroundColor="transparent"
+        Square150x150Logo="assets\Square150x150Logo.png"
+        Square44x44Logo="assets\Square44x44Logo.png" />
 
       <Extensions>
         <desktop6:Extension
           Category="windows.service"
-          Executable="processzen-service.exe"
+          Executable="bin\ZenForgeService.exe"
           EntryPoint="Windows.FullTrustApplication">
           <desktop6:Service
-            Name="ProcessZenForgeService"
+            Name="Zen Forge Service"
             StartupType="auto"
             StartAccount="localSystem" />
         </desktop6:Extension>

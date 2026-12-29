@@ -12,6 +12,7 @@ Cargo.lock
 Thumbs.db
 
 # MSIX & Store packaging artifacts
+/dist/
 AppPackages/
 BundleArtifacts/
 *.msix

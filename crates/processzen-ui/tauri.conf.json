@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "ProcessZen Forge",
+  "productName": "Process Zen - Forge",
   "version": "1.0.0",
   "identifier": "com.zensoft.processzen.forge",
   "build": {
@@ -10,28 +10,27 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "ProcessZen Forge",
-        "width": 840,
-        "height": 580,
-        "minWidth": 760,
-        "minHeight": 520,
+        "title": "Process Zen - Forge",
+        "width": 1000,
+        "height": 600,
+        "minWidth": 900,
+        "minHeight": 540,
         "decorations": false,
-        "transparent": false,
-        "shadow": true,
+        "transparent": true,
+        "shadow": false,
         "center": true,
         "resizable": false,
         "maximizable": false
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:"
     }
   },
   "bundle": {
     "active": false,
     "icon": [
-      "../../assets/ProcessZen.ico",
-      "../../assets/ProcessZen.png"
+      "../../assets/ZenApp.ico"
     ]
   }
 }

@@ -3,279 +3,348 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ProcessZen Forge</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>Process Zen - Forge</title>
+  <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- SEAMLESS TOP TITLEBAR -->
-    <header class="titlebar" data-tauri-drag-region>
-      <div class="titlebar-left" data-tauri-drag-region>
-        <img src="logo.png" alt="Logo" class="titlebar-logo" data-tauri-drag-region />
-        <span class="titlebar-title" data-tauri-drag-region>ProcessZen Forge</span>
-        <button id="btnTopStatus" class="top-status-pill offline" title="Click to toggle Auto-Enforce">
-          <span id="txtTopStatus">Service Offline</span>
-        </button>
+    <!-- TOP FLOATING HEADER -->
+    <header class="topbar" data-tauri-drag-region>
+      <div class="topbar-left" data-tauri-drag-region>
+        <div class="topbar-logo-slot" data-tauri-drag-region>
+          <div class="brand-logo-box" data-tauri-drag-region>
+            <img src="assets/ZenInApp.png" alt="Process Zen - Forge" class="brand-logo" data-tauri-drag-region />
+          </div>
+        </div>
+        <h1 id="topbarTitle" class="topbar-title" data-tauri-drag-region>Dashboard</h1>
       </div>
-      <div class="titlebar-controls">
-        <button id="btnMinimize" class="tb-btn" title="Minimize">
-          <svg viewBox="0 0 10 10"><rect x="1" y="4.5" width="8" height="1" /></svg>
+
+      <div class="topbar-actions">
+        <!-- Contextual Search & Refresh -->
+        <div id="procTopbarTools" class="proc-topbar-tools collapsed">
+          <div class="topbar-search-pill">
+            <input id="txtSearch" type="text" placeholder="Search Here..." autocomplete="off" />
+            <button id="btnTopSearch" class="topbar-search-btn" data-tooltip="Search" data-tooltip-pos="bottom">
+              <img src="assets/icons/search.svg" alt="Search" class="svg-icon svg-dark" />
+            </button>
+          </div>
+          <button id="btnRefreshProc" class="pill-circle-white" data-tooltip="Refresh process list" data-tooltip-pos="bottom">
+            <img src="assets/icons/rotate-ccw.svg" alt="Refresh" class="svg-icon svg-dark" />
+          </button>
+        </div>
+
+        <button id="btnDashAddRule" class="pill-add-rule" aria-label="Add Rule">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12H19M12 5V19" />
+          </svg>
+          <span>Add Rule</span>
         </button>
-        <button id="btnClose" class="tb-btn tb-close" title="Close UI (Service stays running)">
-          <svg viewBox="0 0 10 10"><path d="M1.5 1.5 L8.5 8.5 M8.5 1.5 L1.5 8.5" stroke="currentColor" stroke-width="1.1" /></svg>
+        <button id="btnMinimize" class="pill-win-btn pill-min" aria-label="Minimize">
+          <img src="assets/icons/minus.svg" alt="Minimize" class="svg-icon svg-light" />
+        </button>
+        <button id="btnClose" class="pill-win-btn pill-close" aria-label="Close">
+          <img src="assets/icons/x.svg" alt="Close" class="svg-icon svg-light" />
         </button>
       </div>
     </header>
 
-    <!-- BODY -->
+    <!-- BODY: LEFT ICON RAIL + MAIN CONTENT -->
     <div class="app-body">
-      <!-- COMPACT ICON SIDEBAR -->
       <aside class="sidebar">
-        <div class="sidebar-emblem">
-          <div id="shieldBadge" class="shield-wrap offline">
-            <i data-lucide="shield-check" class="shield-svg"></i>
-          </div>
-        </div>
-
         <nav class="nav-list">
-          <button id="navDashboard" class="nav-item active">
-            <i data-lucide="layout-dashboard" class="nav-icon"></i>
-            <span>Dashboard</span>
+          <div id="navIndicator" class="nav-indicator"></div>
+          <button id="navDashboard" class="nav-item active" data-tooltip="Dashboard" data-tooltip-pos="right">
+            <img src="assets/icons/layout-grid.svg" alt="Dashboard" class="nav-icon svg-icon" />
           </button>
 
-          <button id="navProcesses" class="nav-item">
-            <i data-lucide="cpu" class="nav-icon"></i>
-            <span>Processes</span>
+          <button id="navProcesses" class="nav-item" data-tooltip="Processes" data-tooltip-pos="right">
+            <img src="assets/icons/sliders-horizontal.svg" alt="Processes" class="nav-icon svg-icon" />
           </button>
 
-          <button id="navRules" class="nav-item">
-            <i data-lucide="list-checks" class="nav-icon"></i>
-            <span>Saved Rules</span>
+          <button id="navRules" class="nav-item" data-tooltip="Saved rules" data-tooltip-pos="right">
+            <img src="assets/icons/save.svg" alt="Saved Rules" class="nav-icon svg-icon" />
           </button>
 
-          <div class="nav-divider"></div>
-
-          <button id="navSettings" class="nav-item">
-            <i data-lucide="settings" class="nav-icon"></i>
-            <span>Settings</span>
+          <button id="navSettings" class="nav-item" data-tooltip="Settings" data-tooltip-pos="right">
+            <img src="assets/icons/settings.svg" alt="Settings" class="nav-icon svg-icon" />
           </button>
         </nav>
       </aside>
 
-      <!-- MAIN CONTENT -->
+      <!-- MAIN CONTENT PANEL -->
       <main class="main-view">
         <!-- 1. DASHBOARD VIEW -->
         <section id="viewDashboard" class="view-pane">
-          <div class="hero-header">
-            <h1 id="heroTitle">Auto-Enforce Active</h1>
-            <p id="heroSub">CPU: 0.0% • RAM: 0.0 GB • 0 Apps • 0 Saved Rules</p>
-          </div>
+          <div class="pane-body">
+            <div class="dash-perf-panel">
+              <!-- LEFT SIDEBAR METRIC CARDS (Dynamic per hardware) -->
+              <div class="dash-sidebar-wrap">
+                <div id="dashSidebarCards" class="dash-sidebar-cards"></div>
+                <div id="dashScrollbar" class="dash-scrollbar hidden">
+                  <div id="dashScrollThumb" class="dash-scroll-thumb"></div>
+                </div>
+              </div>
 
-          <div class="info-banner">
-            <div class="banner-text">
-              <div class="banner-title">ProcessZen Forge Background Engine</div>
-              <div id="bannerDesc" class="banner-desc">
-                Your background service automatically applies saved CPU Affinity & Priority rules for your games. You can close this window anytime for 0% UI overhead.
+              <!-- RIGHT MAIN UTILIZATION CHART -->
+              <div class="dash-main-chart">
+                <div class="dash-chart-header">
+                  <h2 id="dashMetricTitle" class="dash-metric-title">CPU</h2>
+                  <span id="dashHardwareName" class="dash-hardware-name">Processor</span>
+                </div>
+
+                <div class="dash-axis-row">
+                  <span id="dashAxisLeft">% Utilization</span>
+                  <span id="dashAxisRight">100%</span>
+                </div>
+
+                <div class="perf-canvas-box">
+                  <canvas id="mainPerfChart"></canvas>
+                </div>
+
+                <div class="dash-axis-row dash-axis-bottom">
+                  <span>60 Seconds</span>
+                  <span>0</span>
+                </div>
+
+                <div id="dashBottomGrid" class="dash-bottom-grid">
+                  <div id="dashKpiGrid" class="dash-kpi-grid"></div>
+                  <div id="dashSpecList" class="dash-spec-list"></div>
+                </div>
               </div>
             </div>
-            <div class="banner-badge">
-              <i data-lucide="zap" class="banner-icon"></i>
-            </div>
-          </div>
-
-          <div class="quick-grid">
-            <button id="tileProcesses" class="quick-tile">
-              <div class="tile-circle blue">
-                <i data-lucide="cpu"></i>
-              </div>
-              <span class="tile-label">Running Apps</span>
-            </button>
-
-            <button id="tileRules" class="quick-tile">
-              <div class="tile-circle indigo">
-                <i data-lucide="shield-check"></i>
-              </div>
-              <span id="tileRulesLabel" class="tile-label">Saved Rules (0)</span>
-            </button>
-
-            <button id="tileToggleEnforce" class="quick-tile">
-              <div class="tile-circle green">
-                <i data-lucide="power"></i>
-              </div>
-              <span id="tileEnforceLabel" class="tile-label">Auto-Enforce: ON</span>
-            </button>
-
-            <button id="tileRefresh" class="quick-tile">
-              <div class="tile-circle teal">
-                <i data-lucide="refresh-cw"></i>
-              </div>
-              <span class="tile-label">Refresh Stats</span>
-            </button>
-
-            <button id="tileSettings" class="quick-tile">
-              <div class="tile-circle amber">
-                <i data-lucide="sliders-horizontal"></i>
-              </div>
-              <span class="tile-label">Safety & Settings</span>
-            </button>
-
-            <button id="tileAddRule" class="quick-tile dashed">
-              <div class="tile-diamond">
-                <i data-lucide="plus" class="diamond-plus"></i>
-              </div>
-              <span class="tile-label">Add Game Rule (.exe)</span>
-            </button>
           </div>
         </section>
 
         <!-- 2. PROCESSES VIEW -->
         <section id="viewProcesses" class="view-pane hidden">
-          <div class="pane-header">
-            <h2>Running Apps & Games</h2>
-            <div class="pane-actions">
-              <div class="search-wrap">
-                <input id="txtSearch" type="text" placeholder="Search name or PID..." autocomplete="off" />
-                <button id="btnClearSearch" class="clear-btn hidden">✕</button>
+          <div class="pane-body">
+            <div class="table-panel process-table-panel">
+              <div id="procTableWrap" class="table-wrap">
+                <table class="data-table process-grid-table">
+                  <thead>
+                    <tr>
+                      <th>NAME</th>
+                      <th class="col-pid">PID</th>
+                      <th class="col-mem">MEMORY</th>
+                      <th class="col-prio">PRIORITY</th>
+                      <th class="col-cores">ACTION</th>
+                    </tr>
+                  </thead>
+                  <tbody id="procTableBody"></tbody>
+                </table>
               </div>
-              <button id="btnRefreshProc" class="btn-secondary">Refresh</button>
-            </div>
-          </div>
-
-          <div class="table-panel">
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th class="col-pid">PID</th>
-                    <th class="col-mem">Memory</th>
-                    <th class="col-prio">Priority</th>
-                    <th class="col-cores">Affinity</th>
-                  </tr>
-                </thead>
-                <tbody id="procTableBody"></tbody>
-              </table>
+              <div id="procScrollbar" class="custom-scrollbar hidden">
+                <div id="procScrollThumb" class="custom-scroll-thumb"></div>
+              </div>
+              <div id="procPagination" class="table-footer"></div>
             </div>
           </div>
         </section>
 
         <!-- 3. SAVED RULES VIEW -->
         <section id="viewRules" class="view-pane hidden">
-          <div class="pane-header">
-            <h2>Saved Auto-Enforce Rules</h2>
-            <button id="btnRulesAdd" class="btn-primary">+ Add Rule (.exe)</button>
-          </div>
-
-          <div class="table-panel">
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Process</th>
-                    <th class="col-prio">Priority</th>
-                    <th class="col-mem">Affinity Mask</th>
-                    <th class="col-cores">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="rulesTableBody"></tbody>
-              </table>
+          <div class="pane-body">
+            <div class="table-panel process-table-panel">
+              <div id="rulesTableWrap" class="table-wrap">
+                <table class="data-table process-grid-table rules-grid-table">
+                  <thead>
+                    <tr>
+                      <th>NAME</th>
+                      <th class="col-rule-eq">AFFINITY</th>
+                      <th class="col-rule-eq">PRIORITY</th>
+                      <th class="col-rule-eq col-rule-act">ACTION</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rulesTableBody"></tbody>
+                </table>
+              </div>
+              <div id="rulesScrollbar" class="custom-scrollbar hidden">
+                <div id="rulesScrollThumb" class="custom-scroll-thumb"></div>
+              </div>
+              <div id="rulesPagination" class="table-footer"></div>
             </div>
           </div>
         </section>
 
-        <!-- 4. SETTINGS VIEW -->
+        <!-- 4. SETTINGS VIEW (Minimal Grouped Drill-Down UI) -->
         <section id="viewSettings" class="view-pane hidden">
-          <div class="settings-header">
-            <h1>Settings</h1>
-            <div class="settings-tabs">
-              <button id="stabGeneral" class="stab active">General</button>
-              <button id="stabSafety" class="stab">Safety</button>
-              <button id="stabAbout" class="stab">About</button>
-            </div>
-          </div>
+          <div class="pane-body">
+            <div class="settings-container">
+              <!-- ROOT MENU -->
+              <div id="spaneRoot" class="settings-page">
+                <div class="s-card-group">
+                  <button id="snavGeneral" type="button" class="s-menu-item">
+                    <div class="s-menu-left">
+                      <img src="assets/icons/settings.svg" alt="" class="s-bare-icon-img svg-icon svg-light" />
+                      <div>
+                        <div class="s-title">General</div>
+                        <div class="s-desc">Auto-enforce profiles and background behavior</div>
+                      </div>
+                    </div>
+                    <img src="assets/icons/chevron-right.svg" alt="" class="s-chevron svg-icon svg-light" />
+                  </button>
 
-          <div id="spaneGeneral" class="settings-rows">
-            <div class="s-row">
-              <div>
-                <div class="s-title">Background Auto-Enforce</div>
-                <div class="s-desc">Automatically apply saved CPU Affinity & Priority rules from the background service.</div>
-              </div>
-              <label class="switch">
-                <input id="swAutoEnforce" type="checkbox" checked />
-                <span class="slider"></span>
-              </label>
-            </div>
+                  <button id="snavAppearance" type="button" class="s-menu-item">
+                    <div class="s-menu-left">
+                      <svg class="s-bare-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                      <div>
+                        <div class="s-title">Appearance</div>
+                        <div class="s-desc">Light Mode, Dark Mode, or follow Windows theme</div>
+                      </div>
+                    </div>
+                    <img src="assets/icons/chevron-right.svg" alt="" class="s-chevron svg-icon svg-light" />
+                  </button>
 
-            <div class="s-row">
-              <div>
-                <div class="s-title">Saved Game Rules</div>
-                <div class="s-desc">View or manage your persistent CPU Affinity and Priority rules.</div>
-              </div>
-              <button id="btnSettingsOpenRules" class="link-btn">Open Rules</button>
-            </div>
+                  <button id="snavSafety" type="button" class="s-menu-item">
+                    <div class="s-menu-left">
+                      <img src="assets/icons/shield.svg" alt="" class="s-bare-icon-img svg-icon svg-light" />
+                      <div>
+                        <div class="s-title">Safety</div>
+                        <div class="s-desc">System process protection and priority warnings</div>
+                      </div>
+                    </div>
+                    <img src="assets/icons/chevron-right.svg" alt="" class="s-chevron svg-icon svg-light" />
+                  </button>
+                </div>
 
-            <div class="s-row">
-              <div>
-                <div class="s-title">Zero-Overhead Gaming Mode</div>
-                <div class="s-desc">Closing this window exits the UI completely (0 MB RAM) while the service stays active.</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" checked disabled />
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
+                <div class="s-card-group">
+                  <button id="snavAbout" type="button" class="s-menu-item">
+                    <div class="s-menu-left">
+                      <svg class="s-bare-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      <div>
+                        <div class="s-title">About</div>
+                        <div class="s-desc">Version details and background engine</div>
+                      </div>
+                    </div>
+                    <img src="assets/icons/chevron-right.svg" alt="" class="s-chevron svg-icon svg-light" />
+                  </button>
+                </div>
 
-          <div id="spaneSafety" class="settings-rows hidden">
-            <div class="s-row">
-              <div>
-                <div class="s-title">OS Critical Process Protection</div>
-                <div class="s-desc">Blocks modifying core Windows processes (System, csrss, svchost, dwm, System32).</div>
+                <div class="s-version-foot">App version 1.0.0</div>
               </div>
-              <label class="switch">
-                <input type="checkbox" checked disabled />
-                <span class="slider"></span>
-              </label>
-            </div>
 
-            <div class="s-row">
-              <div>
-                <div class="s-title">Realtime Priority Warning</div>
-                <div class="s-desc">Show a confirmation warning before setting any process to Realtime priority.</div>
-              </div>
-              <label class="switch">
-                <input id="swRealtimeWarn" type="checkbox" checked />
-                <span class="slider"></span>
-              </label>
-            </div>
+              <!-- SUB-PAGE: GENERAL -->
+              <div id="spaneGeneral" class="settings-page hidden">
+                <div class="s-sub-top">
+                  <button type="button" class="s-back-btn" data-settings-back="true">
+                    <img src="assets/icons/arrow-up-bold.svg" alt="" class="s-back-arrow svg-icon svg-light" />
+                    <span>Back</span>
+                  </button>
+                  <div class="s-sub-title">General</div>
+                  <div class="s-sub-desc">Control how your saved CPU affinity and priority profiles behave.</div>
+                </div>
 
-            <div class="s-row">
-              <div>
-                <div class="s-title">Affinity Mask Validation</div>
-                <div class="s-desc">Prevents invalid or zero CPU core masks from being applied to processes.</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" checked disabled />
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
+                <div class="s-card-group">
+                  <div class="s-row">
+                    <div>
+                      <div class="s-title">Auto-Enforce Profiles</div>
+                      <div class="s-desc">Automatically apply your saved rules whenever matching apps or games launch.</div>
+                    </div>
+                    <label class="switch">
+                      <input id="swAutoEnforce" type="checkbox" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
 
-          <div id="spaneAbout" class="settings-rows hidden">
-            <div class="s-row">
-              <div>
-                <div class="s-title">ProcessZen Forge</div>
-                <div class="s-desc">Version 1.0.0 — Forged in Rust + Tauri v2 for Windows 11 & Microsoft Store.</div>
+                  <div class="s-row">
+                    <div>
+                      <div class="s-title">Show App in System Tray</div>
+                      <div class="s-desc">Keep Process Zen running in the Windows system tray when closing this window.</div>
+                    </div>
+                    <label class="switch">
+                      <input id="swSystemTray" type="checkbox" />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
               </div>
-              <span id="txtAboutSvc" class="link-btn">Checking...</span>
-            </div>
 
-            <div class="s-row">
-              <div>
-                <div class="s-title">Service Connection</div>
-                <div class="s-desc">Communicates with ProcessZenForgeService over Named Pipe (LocalSystem).</div>
+              <!-- SUB-PAGE: APPEARANCE -->
+              <div id="spaneAppearance" class="settings-page hidden">
+                <div class="s-sub-top">
+                  <button type="button" class="s-back-btn" data-settings-back="true">
+                    <img src="assets/icons/arrow-up-bold.svg" alt="" class="s-back-arrow svg-icon svg-light" />
+                    <span>Back</span>
+                  </button>
+                  <div class="s-sub-title">Appearance</div>
+                  <div class="s-sub-desc">Choose how Process Zen - Forge looks on your desktop.</div>
+                </div>
+
+                <div class="s-card-group">
+                  <div class="s-row">
+                    <div>
+                      <div class="s-title">Theme</div>
+                      <div class="s-desc">Switch between Light Mode, Dark Mode, or follow Windows automatically.</div>
+                    </div>
+                    <div class="theme-segmented" role="tablist" aria-label="Theme mode">
+                      <div id="themeSegIndicator" class="theme-seg-indicator"></div>
+                      <button type="button" class="theme-seg-btn" data-theme-opt="system">System</button>
+                      <button type="button" class="theme-seg-btn" data-theme-opt="light">Light</button>
+                      <button type="button" class="theme-seg-btn active" data-theme-opt="dark">Dark</button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <button id="btnAboutRefresh" class="link-btn">Refresh Status</button>
+
+              <!-- SUB-PAGE: SAFETY -->
+              <div id="spaneSafety" class="settings-page hidden">
+                <div class="s-sub-top">
+                  <button type="button" class="s-back-btn" data-settings-back="true">
+                    <img src="assets/icons/arrow-up-bold.svg" alt="" class="s-back-arrow svg-icon svg-light" />
+                    <span>Back</span>
+                  </button>
+                  <div class="s-sub-title">Safety</div>
+                  <div class="s-sub-desc">Built-in safeguards to keep Windows responsive and stable.</div>
+                </div>
+
+                <div class="s-card-group">
+                  <div class="s-row">
+                    <div>
+                      <div class="s-title">Realtime Priority Warning</div>
+                      <div class="s-desc">Ask for confirmation before assigning Realtime priority to prevent system freezes.</div>
+                    </div>
+                    <label class="switch">
+                      <input id="swRealtimeWarn" type="checkbox" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SUB-PAGE: ABOUT -->
+              <div id="spaneAbout" class="settings-page hidden">
+                <div class="s-sub-top">
+                  <button type="button" class="s-back-btn" data-settings-back="true">
+                    <img src="assets/icons/arrow-up-bold.svg" alt="" class="s-back-arrow svg-icon svg-light" />
+                    <span>Back</span>
+                  </button>
+                  <div class="s-sub-title">About</div>
+                  <div class="s-sub-desc">Application information and background engine.</div>
+                </div>
+
+                <div class="s-card-group">
+                  <div class="s-row">
+                    <div class="s-menu-left">
+                      <div class="s-about-logo">
+                        <img src="assets/app-icon.ico" alt="Process Zen - Forge" />
+                      </div>
+                      <div>
+                        <div class="s-title">Process Zen - Forge</div>
+                        <div class="s-desc">Version 1.0.0 • Built for Windows 11</div>
+                      </div>
+                    </div>
+                    <span id="txtAboutSvc" class="s-badge-status">Active</span>
+                  </div>
+
+                  <div class="s-row">
+                    <div>
+                      <div class="s-title">Background Engine</div>
+                      <div class="s-desc">Zen Forge Service keeps your saved profiles enforced even when this window is closed.</div>
+                    </div>
+                    <button id="btnAboutRefresh" type="button" class="link-btn">Check Status</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -286,53 +355,106 @@
   <!-- TOAST -->
   <div id="toastBanner" class="toast hidden"></div>
 
-  <!-- CPU AFFINITY MODAL -->
+  <!-- FLOATING TOOLTIP -->
+  <div id="appTooltip" class="app-tooltip" role="tooltip" aria-hidden="true" data-pos="top"></div>
+
+  <!-- AFFINITY & PRIORITY MODAL -->
   <div id="affinityOverlay" class="modal-overlay hidden">
-    <div class="modal-card">
+    <div class="modal-card action-modal-card">
       <div class="modal-header">
         <div>
-          <div class="modal-title">Set CPU Affinity</div>
-          <div id="affinityTargetName" class="modal-subtitle">Configure cores</div>
+          <div class="modal-title">Action</div>
+          <div id="affinityTargetName" class="modal-subtitle">Configure Cores and Priority</div>
         </div>
-        <button id="btnAffinityClose" class="modal-close">✕</button>
+        <button id="btnAffinityClose" class="modal-close" aria-label="Close">
+          <img src="assets/icons/x.svg" alt="Close" class="svg-icon svg-light" />
+        </button>
       </div>
 
-      <div class="preset-row">
-        <button id="btnCoresAll" class="btn-secondary">All Cores</button>
-        <button id="btnCoresEven" class="btn-secondary">Even</button>
-        <button id="btnCoresOdd" class="btn-secondary">Odd</button>
+      <div class="modal-priority-row">
+        <span class="modal-field-label">CPU Priority</span>
+        <div id="prioDropdown" class="custom-dropdown">
+          <button id="prioDropdownBtn" type="button" class="custom-dropdown-trigger">
+            <span id="prioDropdownLabel">Normal</span>
+            <img src="assets/icons/arrow-up-bold.svg" alt="" class="dropdown-chevron svg-icon svg-light" />
+          </button>
+          <div id="prioDropdownMenu" class="custom-dropdown-menu hidden"></div>
+        </div>
       </div>
 
-      <div id="coresGrid" class="cores-grid"></div>
-
-      <div class="modal-footer">
-        <span id="txtCoreSummary" class="core-summary">0 of 0 cores selected</span>
-        <div class="modal-actions">
-          <button id="btnAffinityCancel" class="btn-secondary">Cancel</button>
-          <button id="btnAffinityApply" class="btn-primary">Apply & Save</button>
+      <div id="coresSection" class="cores-section">
+        <div class="cores-section-inner">
+          <div class="preset-segmented">
+            <div id="presetIndicator" class="preset-indicator"></div>
+            <button id="btnCoresAll" type="button" class="preset-seg-btn active">All Cores</button>
+            <button id="btnCoresEven" type="button" class="preset-seg-btn">Even Cores</button>
+            <button id="btnCoresOdd" type="button" class="preset-seg-btn">Odd Cores</button>
+          </div>
+          <div id="coresGrid" class="cores-grid"></div>
         </div>
+        <div id="coresScrollbar" class="cores-scrollbar hidden">
+          <div id="coresScrollThumb" class="cores-scroll-thumb"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer action-modal-footer">
+        <button id="btnAffinityCancel" type="button" class="modal-btn-cancel">Cancel</button>
+        <button id="btnAffinityApply" type="button" class="modal-btn-apply">Apply Change</button>
       </div>
     </div>
   </div>
 
   <!-- REALTIME WARNING MODAL -->
   <div id="realtimeOverlay" class="modal-overlay hidden">
-    <div class="modal-card modal-sm">
-      <div class="modal-header">
-        <div class="modal-title">⚠ Realtime Priority Warning</div>
+    <div class="modal-card confirm-modal-card">
+      <div class="msgbox-body">
+        <div class="confirm-icon-badge badge-warn">
+          <img src="assets/icons/warning-16-regular.svg" alt="" class="svg-icon" />
+        </div>
+        <div class="msgbox-content">
+          <div class="msgbox-title">Realtime Priority Warning</div>
+          <p id="realtimeMsg" class="msgbox-desc"></p>
+        </div>
       </div>
-      <p id="realtimeMsg" class="modal-body-text"></p>
-      <div class="modal-footer">
-        <div class="modal-actions">
-          <button id="btnRealtimeUseHigh" class="btn-primary">Use High (Safe)</button>
-          <button id="btnRealtimeProceed" class="btn-secondary">Proceed Realtime</button>
-          <button id="btnRealtimeCancel" class="btn-secondary">Cancel</button>
+      <div class="msgbox-footer">
+        <button id="btnRealtimeDetails" type="button" class="msgbox-details-btn hidden">
+          <span>Show details</span>
+          <img src="assets/icons/arrow-up-bold.svg" alt="" class="msgbox-details-chevron svg-icon svg-light" />
+        </button>
+        <div class="msgbox-footer-actions">
+          <button id="btnRealtimeCancel" type="button" class="msgbox-btn-cancel">Cancel</button>
+          <button id="btnRealtimeProceed" type="button" class="msgbox-btn-warn">Realtime</button>
+          <button id="btnRealtimeUseHigh" type="button" class="msgbox-btn-primary">Use High</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="lucide.min.js"></script>
-  <script src="app.js"></script>
+  <!-- DELETE RULE CONFIRMATION MODAL -->
+  <div id="deleteRuleOverlay" class="modal-overlay hidden">
+    <div class="modal-card confirm-modal-card">
+      <div class="msgbox-body">
+        <div class="confirm-icon-badge badge-danger">
+          <img src="assets/icons/trash.svg" alt="" class="svg-icon" />
+        </div>
+        <div class="msgbox-content">
+          <div class="msgbox-title">Remove Saved Rule</div>
+          <p id="deleteRuleMsg" class="msgbox-desc"></p>
+        </div>
+      </div>
+      <div class="msgbox-footer">
+        <button id="btnDeleteRuleDetails" type="button" class="msgbox-details-btn hidden">
+          <span>Show details</span>
+          <img src="assets/icons/arrow-up-bold.svg" alt="" class="msgbox-details-chevron svg-icon svg-light" />
+        </button>
+        <div class="msgbox-footer-actions">
+          <button id="btnDeleteRuleCancel" type="button" class="msgbox-btn-cancel">Cancel</button>
+          <button id="btnDeleteRuleConfirm" type="button" class="msgbox-btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="scripts/app.js"></script>
 </body>
 </html>
