@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::image::Image;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{IconMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 
@@ -281,6 +281,41 @@ fn show_main_window(app: &AppHandle) {
     }
 }
 
+#[cfg(windows)]
+fn apply_native_menu_theme(mode: &str) {
+    use windows::core::PCSTR;
+    use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryA};
+
+    // PreferredAppMode: 1 = AllowDark (Follow System), 2 = ForceDark, 3 = ForceLight
+    let pref_mode: i32 = match mode {
+        "dark" => 2,
+        "light" => 3,
+        _ => 1,
+    };
+
+    unsafe {
+        if let Ok(hmod) = LoadLibraryA(PCSTR(b"uxtheme.dll\0".as_ptr())) {
+            if let Some(p_set) = GetProcAddress(hmod, PCSTR(135usize as *const u8)) {
+                let set_preferred_app_mode: extern "system" fn(i32) -> i32 =
+                    std::mem::transmute(p_set);
+                set_preferred_app_mode(pref_mode);
+            }
+            if let Some(p_flush) = GetProcAddress(hmod, PCSTR(136usize as *const u8)) {
+                let flush_menu_themes: extern "system" fn() = std::mem::transmute(p_flush);
+                flush_menu_themes();
+            }
+        }
+    }
+}
+
+#[tauri::command]
+fn set_native_theme(mode: String) {
+    #[cfg(windows)]
+    apply_native_menu_theme(&mode);
+    #[cfg(not(windows))]
+    let _ = mode;
+}
+
 #[tauri::command]
 fn set_system_tray_enabled(app: AppHandle, state: State<'_, AppState>, enabled: bool) {
     state.tray_enabled.store(enabled, Ordering::Relaxed);
@@ -325,16 +360,38 @@ fn main() {
             tray_enabled,
         })
         .setup(|app| {
+            #[cfg(windows)]
+            apply_native_menu_theme("dark");
+
             let icon = Image::from_bytes(include_bytes!("../../../assets/ZenApp.ico"))
                 .ok()
                 .or_else(|| app.default_window_icon().cloned());
 
+            let item_brand = IconMenuItem::with_id(
+                app,
+                "tray_brand",
+                "Process Zen - Forge",
+                false,
+                icon.clone(),
+                None::<&str>,
+            )?;
+            let sep_top = PredefinedMenuItem::separator(app)?;
             let item_open = MenuItem::with_id(app, "tray_open", "Open App", true, None::<&str>)?;
             let item_settings =
                 MenuItem::with_id(app, "tray_settings", "Settings", true, None::<&str>)?;
-            let sep = PredefinedMenuItem::separator(app)?;
+            let sep_bottom = PredefinedMenuItem::separator(app)?;
             let item_exit = MenuItem::with_id(app, "tray_exit", "Exit App", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&item_open, &item_settings, &sep, &item_exit])?;
+            let menu = Menu::with_items(
+                app,
+                &[
+                    &item_brand,
+                    &sep_top,
+                    &item_open,
+                    &item_settings,
+                    &sep_bottom,
+                    &item_exit,
+                ],
+            )?;
 
             let mut builder = TrayIconBuilder::with_id(TRAY_ID)
                 .tooltip("Process Zen - Forge")
@@ -391,6 +448,7 @@ fn main() {
             upsert_rule,
             remove_rule,
             set_enforce_enabled,
+            set_native_theme,
             set_system_tray_enabled,
             handle_close_request
         ])

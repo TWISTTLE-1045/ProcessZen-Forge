@@ -1474,6 +1474,7 @@ function applyThemeMode(pref, persist = true) {
 
   const effective = resolveEffectiveTheme(currentThemePref);
   document.documentElement.dataset.theme = effective;
+  invoke("set_native_theme", { mode: currentThemePref }).catch(() => {});
 
   const idxMap = { system: 0, light: 1, dark: 2 };
   if (themeSegIndicator) {
