@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod icons;
+mod tray_menu;
 
 use processzen_core::ipc::{client, IpcRequest, IpcResponse};
 use processzen_core::process::win32::{apply_to_pid, enumerate_processes, read_system_stats, CpuSampler};
@@ -11,7 +12,6 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::image::Image;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 
@@ -21,6 +21,7 @@ struct AppState {
     cpu_sampler: Arc<Mutex<CpuSampler>>,
     icon_cache: Arc<Mutex<HashMap<String, String>>>,
     tray_enabled: Arc<AtomicBool>,
+    is_dark_theme: Arc<AtomicBool>,
 }
 
 #[derive(Serialize)]
@@ -309,7 +310,13 @@ fn apply_native_menu_theme(mode: &str) {
 }
 
 #[tauri::command]
-fn set_native_theme(mode: String) {
+fn set_native_theme(state: State<'_, AppState>, mode: String, effective: Option<String>) {
+    let is_dark = match effective.as_deref() {
+        Some("light") => false,
+        Some("dark") => true,
+        _ => mode != "light",
+    };
+    state.is_dark_theme.store(is_dark, Ordering::Relaxed);
     #[cfg(windows)]
     apply_native_menu_theme(&mode);
     #[cfg(not(windows))]
@@ -350,7 +357,9 @@ fn main() {
     }
 
     let tray_enabled = Arc::new(AtomicBool::new(false));
+    let is_dark_theme = Arc::new(AtomicBool::new(true));
     let tray_enabled_for_close = Arc::clone(&tray_enabled);
+    let is_dark_for_tray = Arc::clone(&is_dark_theme);
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -358,8 +367,9 @@ fn main() {
             cpu_sampler: Arc::new(Mutex::new(CpuSampler::new())),
             icon_cache: Arc::new(Mutex::new(HashMap::new())),
             tray_enabled,
+            is_dark_theme,
         })
-        .setup(|app| {
+        .setup(move |app| {
             #[cfg(windows)]
             apply_native_menu_theme("dark");
 
@@ -367,42 +377,56 @@ fn main() {
                 .ok()
                 .or_else(|| app.default_window_icon().cloned());
 
-            let item_open = MenuItem::with_id(app, "tray_open", "Open App", true, None::<&str>)?;
-            let item_settings =
-                MenuItem::with_id(app, "tray_settings", "Settings", true, None::<&str>)?;
-            let sep_bottom = PredefinedMenuItem::separator(app)?;
-            let item_exit = MenuItem::with_id(app, "tray_exit", "Exit App", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&item_open, &item_settings, &sep_bottom, &item_exit])?;
-
+            let dark_flag = Arc::clone(&is_dark_for_tray);
             let mut builder = TrayIconBuilder::with_id(TRAY_ID)
                 .tooltip("Process Zen - Forge")
-                .menu(&menu)
-                .show_menu_on_left_click(false)
-                .on_menu_event(|app, event| match event.id.as_ref() {
-                    "tray_open" => {
-                        show_main_window(app);
-                    }
-                    "tray_settings" => {
-                        show_main_window(app);
-                        let _ = app.emit("navigate-tab", "settings");
-                    }
-                    "tray_exit" => {
-                        if let Some(tray) = app.tray_by_id(TRAY_ID) {
-                            let _ = tray.set_visible(false);
-                        }
-                        app.exit(0);
-                    }
-                    _ => {}
-                })
-                .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click {
+                .on_tray_icon_event(move |tray, event| match event {
+                    TrayIconEvent::Click {
                         button: MouseButton::Left,
                         button_state: MouseButtonState::Up,
                         ..
-                    } = event
-                    {
+                    } => {
                         show_main_window(tray.app_handle());
                     }
+                    TrayIconEvent::Click {
+                        button: MouseButton::Right,
+                        button_state: MouseButtonState::Up,
+                        position,
+                        ..
+                    } => {
+                        #[cfg(windows)]
+                        {
+                            let app_handle = tray.app_handle().clone();
+                            let is_dark = dark_flag.load(Ordering::Relaxed);
+                            let scale = app_handle
+                                .get_webview_window("main")
+                                .and_then(|w| w.scale_factor().ok())
+                                .unwrap_or(1.0);
+                            tray_menu::win_tray_menu::show_menu_async(
+                                position.x.round() as i32,
+                                position.y.round() as i32,
+                                is_dark,
+                                scale,
+                                move |cmd| match cmd {
+                                    tray_menu::win_tray_menu::CMD_OPEN => {
+                                        show_main_window(&app_handle);
+                                    }
+                                    tray_menu::win_tray_menu::CMD_SETTINGS => {
+                                        show_main_window(&app_handle);
+                                        let _ = app_handle.emit("navigate-tab", "settings");
+                                    }
+                                    tray_menu::win_tray_menu::CMD_EXIT => {
+                                        if let Some(t) = app_handle.tray_by_id(TRAY_ID) {
+                                            let _ = t.set_visible(false);
+                                        }
+                                        app_handle.exit(0);
+                                    }
+                                    _ => {}
+                                },
+                            );
+                        }
+                    }
+                    _ => {}
                 });
 
             if let Some(ic) = icon {
