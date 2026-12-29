@@ -6,16 +6,15 @@
   xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
   IgnorableNamespaces="uap rescap desktop6">
 
-  <!-- Update Identity Name and Publisher from Microsoft Partner Center before Store submission -->
   <Identity
-    Name="ZenSoft.ProcessZenForge"
-    Publisher="CN=ZenSoft"
+    Name="DonverKeve.ProcessZen-Forge"
+    Publisher="CN=F4DCDD3B-2A52-4961-A2CC-73D3E70E104F"
     Version="1.0.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
     <DisplayName>Process Zen - Forge</DisplayName>
-    <PublisherDisplayName>ZenSoft</PublisherDisplayName>
+    <PublisherDisplayName>Donver Keve</PublisherDisplayName>
     <Logo>assets\StoreLogo.png</Logo>
   </Properties>
 
