@@ -367,12 +367,16 @@ fn main() {
                 .ok()
                 .or_else(|| app.default_window_icon().cloned());
 
+            let brand_icon = Image::from_bytes(include_bytes!("../frontend/assets/ZenInApp.png"))
+                .ok()
+                .or_else(|| icon.clone());
+
             let item_brand = IconMenuItem::with_id(
                 app,
                 "tray_brand",
                 "Process Zen - Forge",
                 false,
-                icon.clone(),
+                brand_icon,
                 None::<&str>,
             )?;
             let sep_top = PredefinedMenuItem::separator(app)?;
