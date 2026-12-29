@@ -5,21 +5,22 @@ An ultra-lightweight Windows Process Affinity & Priority Enforcer **forged in Ru
 ## Architecture
 
 - **`processzen-core`**: Shared Win32 process engine, JSON config store, Named Pipe IPC, and **hardcoded OS safety guardrails** (blocks critical Windows processes, invalid affinity masks, and warns on `Realtime` priority).
-- **`processzen-service`**: Lightweight `LocalSystem` Windows Service (`ProcessZenForgeService`) that persists and enforces rules at boot and on elevated/Admin games.
-- **`processzen-ui`**: Lightweight Tauri v2 desktop configurator running as **`asInvoker`** (no UAC prompt at launch). Close the window anytime while gaming for **0% UI overhead** while the background service keeps enforcing your rules.
+- **`processzen-service`**: Lightweight `LocalSystem` Windows Service (`Zen Forge Service` / `ZenForgeService.exe`) that persists and enforces rules at boot and on elevated/Admin games.
+- **`processzen-ui`**: Lightweight Tauri v2 desktop configurator (`ProcessZenForge.exe`) running as **`asInvoker`** (no UAC prompt at launch), featuring Light/Dark/System themes, optional System Tray mode, and zero-overhead closing while gaming.
 
 ## Project Structure
 
 ```text
-├── assets/                     # App icons (.ico, .png) for MSIX & Tauri bundle
+├── assets/                     # Master brand icons (ZenApp.ico, ZenInApp.png)
 ├── crates/
 │   ├── processzen-core/        # Win32 process engine, config, IPC & OS safety guardrails
-│   ├── processzen-service/     # LocalSystem Windows Service (ProcessZenForgeService)
-│   └── processzen-ui/          # Tauri v2 desktop UI
+│   ├── processzen-service/     # LocalSystem Windows Service (ZenForgeService.exe)
+│   └── processzen-ui/          # Tauri v2 desktop UI (ProcessZenForge.exe)
 │       ├── capabilities/       # Tauri v2 permission capabilities
-│       ├── frontend/           # Local offline UI (index.html, styles/, scripts/, vendor/, assets/)
-│       └── src/                # Rust Tauri commands & setup
-└── msix/                       # Microsoft Store AppxManifest.xml
+│       ├── frontend/           # 100% offline UI (index.html, tray.html, styles/, scripts/, assets/)
+│       └── src/                # Rust Tauri commands, Win32 icons & System Tray
+├── msix/                       # Microsoft Store AppxManifest.xml
+└── scripts/                    # MSIX production build & packaging script (build-msix.ps1)
 ```
 
 ## Prerequisites
@@ -32,21 +33,30 @@ winget install --id Rustlang.Rustup -e
 ## Build & Local Test
 
 ```powershell
-cargo build --release
+cargo build --release --workspace
 ```
 
 Run the service in console mode (as Administrator if testing Admin games) in one terminal:
 ```powershell
-.\target\release\processzen-service.exe --console
+.\target\release\ZenForgeService.exe --console
 ```
 
 Run the UI (normal user):
 ```powershell
-.\target\release\processzen-ui.exe
+.\target\release\ProcessZenForge.exe
 ```
 
-## Microsoft Store (MSIX) Notes
+## Package for Microsoft Store (MSIX)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build-msix.ps1
+```
 
 - `crates/processzen-ui/app.manifest` uses `requestedExecutionLevel level="asInvoker"`.
-- `msix/AppxManifest.xml` declares `desktop6:Service` (`StartAccount="localSystem"`) with `runFullTrust`, `packagedServices`, and `localSystemServices`.
-- Before submitting to Microsoft Partner Center, update `<Identity Name="..." Publisher="..." />` and generate Store-required logo sizes in `assets/`.
+- `msix/AppxManifest.xml` declares `desktop6:Service` (`Zen Forge Service`, `StartAccount="localSystem"`) with `runFullTrust`, `packagedServices`, and `localSystemServices`.
+- Before submitting to Microsoft Partner Center, update `<Identity Name="..." Publisher="..." />` in `msix/AppxManifest.xml` and re-run `scripts/build-msix.ps1`.
+
+## Contributors
+
+- **Donver.Keve** ([@TWISTTLE-1045](https://github.com/TWISTTLE-1045)) — Creator, UI/UX Design & Product Direction
+- **Antigravity** (Google DeepMind) — Co-authored Engineering, Rust/Win32 Architecture & UI Polish
