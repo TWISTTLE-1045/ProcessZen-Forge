@@ -1484,6 +1484,7 @@ button:focus-visible {
   color: #ffffff;
   font-size: 12px;
   font-weight: 600;
+  box-shadow: inset 0 -1px 0 #1e2230;
 }
 
 .process-grid-table td {
@@ -3208,6 +3209,22 @@ button:focus-visible {
   background: rgba(82, 90, 110, 0.62);
 }
 
+:root[data-theme="light"] .custom-scrollbar:active,
+:root[data-theme="light"] .custom-scrollbar.dragging,
+:root[data-theme="light"] .cores-scrollbar:active,
+:root[data-theme="light"] .cores-scrollbar.dragging {
+  background: #e4e8f0;
+}
+
+:root[data-theme="light"] .dash-scroll-thumb.dragging,
+:root[data-theme="light"] .dash-scroll-thumb:active,
+:root[data-theme="light"] .custom-scroll-thumb.dragging,
+:root[data-theme="light"] .custom-scroll-thumb:active,
+:root[data-theme="light"] .cores-scroll-thumb.dragging,
+:root[data-theme="light"] .cores-scroll-thumb:active {
+  background: #475066;
+}
+
 /* Tables (Processes & Saved Rules) in Light Mode */
 :root[data-theme="light"] .table-panel {
   background: #ffffff;
@@ -3218,6 +3235,7 @@ button:focus-visible {
   background: #f4f6fa;
   color: #3f4656;
   border-bottom-color: #d5d9e4;
+  box-shadow: inset 0 -1px 0 #d5d9e4;
 }
 
 :root[data-theme="light"] .process-grid-table td {
