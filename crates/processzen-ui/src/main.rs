@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::image::Image;
-use tauri::menu::{IconMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 
@@ -367,35 +367,12 @@ fn main() {
                 .ok()
                 .or_else(|| app.default_window_icon().cloned());
 
-            let brand_icon = Image::from_bytes(include_bytes!("../frontend/assets/ZenInApp.png"))
-                .ok()
-                .or_else(|| icon.clone());
-
-            let item_brand = IconMenuItem::with_id(
-                app,
-                "tray_brand",
-                "Process Zen - Forge",
-                false,
-                brand_icon,
-                None::<&str>,
-            )?;
-            let sep_top = PredefinedMenuItem::separator(app)?;
             let item_open = MenuItem::with_id(app, "tray_open", "Open App", true, None::<&str>)?;
             let item_settings =
                 MenuItem::with_id(app, "tray_settings", "Settings", true, None::<&str>)?;
             let sep_bottom = PredefinedMenuItem::separator(app)?;
             let item_exit = MenuItem::with_id(app, "tray_exit", "Exit App", true, None::<&str>)?;
-            let menu = Menu::with_items(
-                app,
-                &[
-                    &item_brand,
-                    &sep_top,
-                    &item_open,
-                    &item_settings,
-                    &sep_bottom,
-                    &item_exit,
-                ],
-            )?;
+            let menu = Menu::with_items(app, &[&item_open, &item_settings, &sep_bottom, &item_exit])?;
 
             let mut builder = TrayIconBuilder::with_id(TRAY_ID)
                 .tooltip("Process Zen - Forge")
