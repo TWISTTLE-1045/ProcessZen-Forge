@@ -34,7 +34,7 @@
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="Process Zen - Forge"
-        Description="Ultra-lightweight Windows process affinity and priority enforcer forged in Rust."
+        Description="An easy-to-use Windows process affinity and priority manager with live hardware monitoring and built-in system safety."
         BackgroundColor="transparent"
         Square150x150Logo="assets\Square150x150Logo.png"
         Square44x44Logo="assets\Square44x44Logo.png" />

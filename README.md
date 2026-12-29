@@ -1,12 +1,12 @@
 # ⚡ Process Zen - Forge
 
-An ultra-lightweight Windows Process Affinity & Priority Enforcer **forged in Rust**, designed for Microsoft Store (MSIX) compliance and zero-overhead gaming.
+A clean, easy-to-use Windows Process Affinity & Priority Manager built with Rust, designed for effortless game & app tuning with built-in system safety guardrails.
 
 ## Architecture
 
 - **`processzen-core`**: Shared Win32 process engine, JSON config store, Named Pipe IPC, and **hardcoded OS safety guardrails** (blocks critical Windows processes, invalid affinity masks, and warns on `Realtime` priority).
-- **`processzen-service`**: Lightweight `LocalSystem` Windows Service (`Zen Forge Service` / `ZenForgeService.exe`) that persists and enforces rules at boot and on elevated/Admin games.
-- **`processzen-ui`**: Lightweight Tauri v2 desktop configurator (`ProcessZenForge.exe`) running as **`asInvoker`** (no UAC prompt at launch), featuring Light/Dark/System themes, optional System Tray mode, and zero-overhead closing while gaming.
+- **`processzen-service`**: Dedicated `LocalSystem` Windows Service (`Zen Forge Service` / `ZenForgeService.exe`) that automatically enforces your saved rules at boot and on elevated/Admin games.
+- **`processzen-ui`**: Modern, intuitive Tauri v2 desktop interface (`ProcessZenForge.exe`) running as **`asInvoker`** (no UAC prompt at launch), featuring live hardware monitoring, Light/Dark/System themes, and optional System Tray mode.
 
 ## Project Structure
 
