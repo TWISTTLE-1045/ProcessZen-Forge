@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/ZenInApp.png" alt="Process Zen - Forge Logo" width="84" height="84" />
+<img src="assets/AppIcon.png" alt="Process Zen - Forge Logo" width="96" height="96" />
 
 # Process Zen - Forge
 
