@@ -510,7 +510,7 @@ function drawPerfChart(canvas, values, strokeColor, fillColor, showGrid) {
   ctx.clearRect(0, 0, cw, ch);
 
   if (showGrid) {
-    ctx.strokeStyle = document.documentElement.dataset.theme === "light" ? "rgba(60, 60, 67, 0.14)" : "#1e2230";
+    ctx.strokeStyle = document.documentElement.dataset.theme === "light" ? "rgba(0, 0, 0, 0.08)" : "#1e2230";
     ctx.lineWidth = 1;
     const cols = 10;
     const rows = 4;

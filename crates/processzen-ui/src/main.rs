@@ -352,6 +352,28 @@ fn main() {
     let tray_enabled = Arc::new(AtomicBool::new(false));
     let tray_enabled_for_close = Arc::clone(&tray_enabled);
 
+    // Ensure the user-level background engine is running (zero admin privileges required)
+    #[cfg(windows)]
+    {
+        if !client::is_service_running() {
+            if let Ok(exe) = std::env::current_exe() {
+                if let Some(dir) = exe.parent() {
+                    let candidates = [
+                        dir.join("bin").join("ZenForgeService.exe"),
+                        dir.join("ZenForgeService.exe"),
+                    ];
+                    if let Some(svc_path) = candidates.into_iter().find(|p| p.exists()) {
+                        use std::os::windows::process::CommandExt;
+                        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+                        let _ = std::process::Command::new(svc_path)
+                            .creation_flags(CREATE_NO_WINDOW)
+                            .spawn();
+                    }
+                }
+            }
+        }
+    }
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState {

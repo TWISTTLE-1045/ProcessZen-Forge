@@ -58,11 +58,12 @@ pub struct ConfigStore {
 }
 
 impl ConfigStore {
-    /// Default config path in `%ProgramData%\ProcessZenForge\config.json` (owned by LocalSystem service).
+    /// Default config path in `%LOCALAPPDATA%\ProcessZenForge\config.json` (writable without admin privileges).
     pub fn default_service_path() -> PathBuf {
-        let base = std::env::var_os("ProgramData")
+        let base = std::env::var_os("LOCALAPPDATA")
+            .or_else(|| std::env::var_os("APPDATA"))
             .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"));
+            .unwrap_or_else(|| PathBuf::from("."));
         base.join("ProcessZenForge").join("config.json")
     }
 

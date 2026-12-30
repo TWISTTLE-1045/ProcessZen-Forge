@@ -3,8 +3,8 @@
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
-  IgnorableNamespaces="uap rescap desktop6">
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  IgnorableNamespaces="uap rescap desktop">
 
   <Identity
     Name="DonverKeve.ProcessZen-Forge"
@@ -39,22 +39,20 @@
         Square44x44Logo="assets\Square44x44Logo.png" />
 
       <Extensions>
-        <desktop6:Extension
-          Category="windows.service"
+        <desktop:Extension
+          Category="windows.startupTask"
           Executable="bin\ZenForgeService.exe"
           EntryPoint="Windows.FullTrustApplication">
-          <desktop6:Service
-            Name="Zen Forge Service"
-            StartupType="auto"
-            StartAccount="localSystem" />
-        </desktop6:Extension>
+          <desktop:StartupTask
+            TaskId="ZenForgeBackgroundEngine"
+            Enabled="true"
+            DisplayName="Process Zen Background Engine" />
+        </desktop:Extension>
       </Extensions>
     </Application>
   </Applications>
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
-    <rescap:Capability Name="packagedServices" />
-    <rescap:Capability Name="localSystemServices" />
   </Capabilities>
 </Package>

@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use processzen_core::ipc::{IpcRequest, IpcResponse, PIPE_NAME};
 use processzen_core::process::win32::{apply_to_pid, enforce_rules_once};
 use processzen_core::safety::is_protected_process;
@@ -20,12 +22,36 @@ struct SharedState {
     shutdown: AtomicBool,
 }
 
+#[cfg(windows)]
+fn acquire_service_mutex() -> Option<windows::Win32::Foundation::HANDLE> {
+    use std::ffi::OsStr;
+    use std::os::windows::ffi::OsStrExt;
+    use windows::core::PCWSTR;
+    use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
+    use windows::Win32::System::Threading::CreateMutexW;
+
+    let name: Vec<u16> = OsStr::new("Local\\ZenForgeService_SingleInstance")
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    let handle = unsafe { CreateMutexW(None, true, PCWSTR(name.as_ptr())) }.ok()?;
+    if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
+        return None;
+    }
+    Some(handle)
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    if std::env::args().any(|a| a == "--console") {
-        run_engine(None);
+    if std::env::args().any(|a| a == "--service") {
+        service_dispatcher::start(SERVICE_NAME, ffi_service_main)?;
         return Ok(());
     }
-    service_dispatcher::start(SERVICE_NAME, ffi_service_main)?;
+    #[cfg(windows)]
+    let _guard = match acquire_service_mutex() {
+        Some(h) => h,
+        None => return Ok(()),
+    };
+    run_engine(None);
     Ok(())
 }
 
@@ -121,11 +147,7 @@ fn pipe_server_loop(state: Arc<SharedState>, store: Arc<ConfigStore>) {
     use std::ffi::OsStr;
     use std::os::windows::ffi::OsStrExt;
     use windows::core::PCWSTR;
-    use windows::Win32::Foundation::{CloseHandle, LocalFree, HLOCAL};
-    use windows::Win32::Security::Authorization::{
-        ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
-    };
-    use windows::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
+    use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::Storage::FileSystem::{
         FlushFileBuffers, ReadFile, WriteFile, PIPE_ACCESS_DUPLEX,
     };
@@ -139,29 +161,6 @@ fn pipe_server_loop(state: Arc<SharedState>, store: Arc<ConfigStore>) {
         .chain(std::iter::once(0))
         .collect();
 
-    // Allow SYSTEM + Administrators full access, and Authenticated Users (asInvoker UI) read/write.
-    let sddl_wide: Vec<u16> = OsStr::new("D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;AU)")
-        .encode_wide()
-        .chain(std::iter::once(0))
-        .collect();
-
-    let mut sd = PSECURITY_DESCRIPTOR::default();
-    let has_sd = unsafe {
-        ConvertStringSecurityDescriptorToSecurityDescriptorW(
-            PCWSTR(sddl_wide.as_ptr()),
-            SDDL_REVISION_1,
-            &mut sd,
-            None,
-        )
-        .is_ok()
-    };
-
-    let mut sa = SECURITY_ATTRIBUTES {
-        nLength: std::mem::size_of::<SECURITY_ATTRIBUTES>() as u32,
-        lpSecurityDescriptor: if has_sd { sd.0 } else { std::ptr::null_mut() },
-        bInheritHandle: false.into(),
-    };
-
     while !state.shutdown.load(Ordering::SeqCst) {
         let handle = unsafe {
             CreateNamedPipeW(
@@ -172,7 +171,7 @@ fn pipe_server_loop(state: Arc<SharedState>, store: Arc<ConfigStore>) {
                 65536,
                 65536,
                 0,
-                if has_sd { Some(&mut sa as *mut _) } else { None },
+                None,
             )
         };
 
@@ -197,12 +196,6 @@ fn pipe_server_loop(state: Arc<SharedState>, store: Arc<ConfigStore>) {
             let _ = unsafe { DisconnectNamedPipe(handle) };
         }
         let _ = unsafe { CloseHandle(handle) };
-    }
-
-    if has_sd && !sd.0.is_null() {
-        unsafe {
-            let _ = LocalFree(HLOCAL(sd.0));
-        }
     }
 }
 
