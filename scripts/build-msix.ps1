@@ -62,15 +62,33 @@ function Save-ResizedPng {
 
 Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "StoreLogo.png") -Size 50
 Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "Square44x44Logo.png") -Size 44
-Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "Square44x44Logo.targetsize-44_altform-unplated.png") -Size 44
-Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "Square44x44Logo.targetsize-256_altform-unplated.png") -Size 256
 Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "Square150x150Logo.png") -Size 150
 
-Write-Host "[4/4] Packaging MSIX..." -ForegroundColor Cyan
+foreach ($sz in @(16, 24, 32, 44, 48, 256)) {
+    Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "Square44x44Logo.targetsize-$($sz)_altform-unplated.png") -Size $sz
+    Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "Square44x44Logo.targetsize-$($sz)_altform-lightunplated.png") -Size $sz
+}
+
+Write-Host "[4/5] Generating resources.pri for unplated Taskbar & Start Menu icons..." -ForegroundColor Cyan
+$MakePri = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makepri.exe" -ErrorAction SilentlyContinue |
+    Sort-Object FullName -Descending | Select-Object -First 1
+
+if ($MakePri) {
+    $PriCfg = Join-Path $DistDir "priconfig.xml"
+    & $MakePri.FullName createconfig /cf $PriCfg /dq en-US /o
+    if ($LASTEXITCODE -ne 0) { throw "MakePri createconfig failed." }
+    & $MakePri.FullName new /pr $StageDir /cf $PriCfg /mn (Join-Path $StageDir "AppxManifest.xml") /of (Join-Path $StageDir "resources.pri") /o
+    if ($LASTEXITCODE -ne 0) { throw "MakePri new failed." }
+    Remove-Item $PriCfg -Force -ErrorAction SilentlyContinue
+} else {
+    Write-Host "Warning: makepri.exe not found; unplated icon qualifiers may not be indexed." -ForegroundColor Yellow
+}
+
+Write-Host "[5/5] Packaging MSIX..." -ForegroundColor Cyan
 $MakeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" -ErrorAction SilentlyContinue |
     Sort-Object FullName -Descending | Select-Object -First 1
 
-$MsixOut = Join-Path $DistDir "Process Zen - Forge_1.0.0.0_x64.msix"
+$MsixOut = Join-Path $DistDir "Process Zen - Forge_1.0.1.0_x64.msix"
 if ($MakeAppx) {
     if (Test-Path $MsixOut) { Remove-Item -Force $MsixOut }
     & $MakeAppx.FullName pack /d $StageDir /p $MsixOut /o
