@@ -11,13 +11,24 @@
 ![Tauri](https://img.shields.io/badge/Tauri-v2-24C8D8?style=flat-square&logo=tauri&logoColor=black)
 ![License](https://img.shields.io/badge/License-MIT-30D158?style=flat-square)
 
+<br /><br />
+
+<a href="https://apps.microsoft.com/detail/9NHJZJCVLVZH">
+  <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" width="200" />
+</a>
+
 </div>
 
 ---
 
+## Download
+
+- **Microsoft Store (Recommended):** [Download Process Zen - Forge on Microsoft Store](https://apps.microsoft.com/detail/9NHJZJCVLVZH) — One-click install with automatic updates and no administrator prompt required.
+- **GitHub Releases:** [View Releases](https://github.com/TWISTTLE-1045/ProcessZen-Forge/releases) — Packaged `.msix` releases and changelogs.
+
 ## Overview
 
-**Process Zen - Forge** helps Windows users manage CPU core affinity and process priority effortlessly through a clean, modern desktop interface. Configure per-app or per-game rules once, and let the background Windows Service (`Zen Forge Service`) apply them automatically whenever those apps launch.
+**Process Zen - Forge** helps Windows users manage CPU core affinity and process priority effortlessly through a clean, modern desktop interface. Configure per-app or per-game rules once, and let the background engine (`ZenForgeService`) apply them automatically whenever those apps launch.
 
 ## Screenshots
 
@@ -30,7 +41,7 @@
 ## Features
 
 - **Intuitive Affinity & Priority Control** — Assign CPU cores (`All`, `Even`, `Odd`, or individual cores) and process priority with a clean visual picker.
-- **Automatic Background Enforcement** — Powered by `Zen Forge Service` (`LocalSystem`), saved rules are automatically applied at boot and work seamlessly even on elevated applications.
+- **Automatic Background Enforcement** — Powered by `ZenForgeService` (packaged as a standard user-level `StartupTask`), saved rules are automatically applied at login without requiring administrator privileges during installation.
 - **Live Hardware Monitor** — Built-in real-time graphs and hardware telemetry for CPU, Memory, Disks, Network, and GPUs.
 - **Built-in OS Safety Guardrails** — Automatically hides and protects critical Windows system processes, validates CPU affinity masks, and warns before applying `Realtime` priority.
 - **Customizable Desktop Experience** — Supports **Light Mode**, **Dark Mode**, and **Follow System** themes, plus an optional **System Tray** mode with quick-access controls.
@@ -41,8 +52,8 @@
 | Crate | Output Binary | Responsibility |
 | --- | --- | --- |
 | `processzen-core` | Library | Win32 process engine, JSON config store, Named Pipe IPC, and OS safety guardrails |
-| `processzen-service` | `ZenForgeService.exe` | Background `LocalSystem` Windows Service that persists and enforces saved rules |
-| `processzen-ui` | `ProcessZenForge.exe` | Tauri v2 desktop interface (`asInvoker`) with live telemetry, rule manager, and System Tray |
+| `processzen-service` | `ZenForgeService.exe` | User-level background engine (`StartupTask`) that persists and enforces saved rules |
+| `processzen-ui` | `Process Zen - Forge.exe` | Tauri v2 desktop interface (`asInvoker`) with live telemetry, rule manager, and System Tray |
 
 ## Getting Started
 
@@ -80,7 +91,7 @@ cargo build --release --workspace
 powershell -ExecutionPolicy Bypass -File .\scripts\build-msix.ps1
 ```
 
-The script builds both release binaries, generates the required Store PNG logo assets, and packs the MSIX output into `dist/ProcessZenForge_1.0.0.0_x64.msix`.
+The script builds both release binaries, generates the required Store PNG logo assets, and packs the MSIX output into `dist/Process Zen - Forge_1.0.0.0_x64.msix`.
 
 > **Note for Store submission:** Update `<Identity Name="..." Publisher="..." />` in `msix/AppxManifest.xml` with the values assigned by Microsoft Partner Center before running the packaging script.
 
