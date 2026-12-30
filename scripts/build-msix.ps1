@@ -36,7 +36,7 @@ if (Test-Path $StageDir) { Remove-Item -Recurse -Force $StageDir }
 New-Item -ItemType Directory -Path $StageBin, $StageAssets -Force | Out-Null
 
 Copy-Item $ManifestSrc (Join-Path $StageDir "AppxManifest.xml") -Force
-Copy-Item $UiExe (Join-Path $StageDir "ProcessZenForge.exe") -Force
+Copy-Item $UiExe (Join-Path $StageDir "Process Zen - Forge.exe") -Force
 Copy-Item $SvcExe (Join-Path $StageBin "ZenForgeService.exe") -Force
 
 Write-Host "[3/4] Generating crisp Microsoft Store PNG logos from ZenApp.ico..." -ForegroundColor Cyan
@@ -70,7 +70,7 @@ Write-Host "[4/4] Packaging MSIX..." -ForegroundColor Cyan
 $MakeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" -ErrorAction SilentlyContinue |
     Sort-Object FullName -Descending | Select-Object -First 1
 
-$MsixOut = Join-Path $DistDir "ProcessZenForge_1.0.0.0_x64.msix"
+$MsixOut = Join-Path $DistDir "Process Zen - Forge_1.0.0.0_x64.msix"
 if ($MakeAppx) {
     if (Test-Path $MsixOut) { Remove-Item -Force $MsixOut }
     & $MakeAppx.FullName pack /d $StageDir /p $MsixOut /o

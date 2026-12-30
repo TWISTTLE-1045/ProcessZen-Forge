@@ -39,6 +39,7 @@ const PROTECTED_PROCESS_NAMES: &[&str] = &[
     "processzenforge",
     "zenforgeservice",
     "process zen",
+    "process zen - forge",
     "process zen.service",
 ];
 

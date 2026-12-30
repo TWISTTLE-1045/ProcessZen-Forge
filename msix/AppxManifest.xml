@@ -29,7 +29,7 @@
   <Applications>
     <Application
       Id="ProcessZenForge"
-      Executable="ProcessZenForge.exe"
+      Executable="Process Zen - Forge.exe"
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="Process Zen - Forge"
