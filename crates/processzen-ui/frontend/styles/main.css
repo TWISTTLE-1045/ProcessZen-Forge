@@ -3490,8 +3490,8 @@ button:focus-visible {
 }
 
 .badge-info {
-  background: rgba(9, 116, 223, 0.14);
-  border: 1px solid rgba(9, 116, 223, 0.30);
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .badge-info img {
@@ -3501,8 +3501,8 @@ button:focus-visible {
 }
 
 :root[data-theme="light"] .badge-info {
-  background: rgba(0, 103, 192, 0.11);
-  border-color: rgba(0, 103, 192, 0.26);
+  background: rgba(26, 26, 26, 0.08);
+  border-color: rgba(26, 26, 26, 0.28);
 }
 
 :root[data-theme="light"] .badge-info img {
