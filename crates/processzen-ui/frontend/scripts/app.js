@@ -1564,12 +1564,10 @@ if (window.__TAURI__?.event?.listen) {
   window.__TAURI__.event.listen("second-instance-launch", (e) => {
     const wasInTray = Boolean(e?.payload);
     if (alreadyRunningTitle && alreadyRunningMsg && alreadyRunningModal) {
-      alreadyRunningTitle.textContent = wasInTray
-        ? "Already Running in System Tray"
-        : "Process Zen - Forge is Already Running";
+      alreadyRunningTitle.textContent = "Already Running";
       alreadyRunningMsg.textContent = wasInTray
-        ? "Process Zen - Forge was already running in your Windows system tray. The window has been brought back to the front."
-        : "An instance of Process Zen - Forge is already open on your desktop.";
+        ? "Process Zen is already running in the system tray."
+        : "Process Zen is already open.";
       alreadyRunningModal.classList.remove("hidden");
       btnAlreadyRunningOk?.focus();
     }
