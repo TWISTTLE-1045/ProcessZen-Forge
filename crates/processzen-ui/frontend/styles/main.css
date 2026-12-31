@@ -3489,6 +3489,26 @@ button:focus-visible {
   border-color: rgba(217, 119, 6, 0.24);
 }
 
+.badge-info {
+  background: rgba(9, 116, 223, 0.14);
+  border: 1px solid rgba(9, 116, 223, 0.30);
+}
+
+.badge-info img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+:root[data-theme="light"] .badge-info {
+  background: rgba(0, 103, 192, 0.11);
+  border-color: rgba(0, 103, 192, 0.26);
+}
+
+:root[data-theme="light"] .badge-info img {
+  filter: brightness(0);
+}
+
 :root[data-theme="light"] .custom-dropdown-trigger {
   background: #ffffff;
   border-color: #dcdcdc;

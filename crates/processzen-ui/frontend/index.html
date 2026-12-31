@@ -220,7 +220,7 @@
                   </button>
                 </div>
 
-                <div class="s-version-foot">App version 1.0.1</div>
+                <div class="s-version-foot">App version 1.0.2</div>
               </div>
 
               <!-- SUB-PAGE: GENERAL -->
@@ -330,7 +330,7 @@
                       </div>
                       <div>
                         <div class="s-title">Process Zen - Forge</div>
-                        <div class="s-desc">Version 1.0.1 • Built for Windows 11</div>
+                        <div class="s-desc">Version 1.0.2 • Built for Windows 11</div>
                       </div>
                     </div>
                     <span id="txtAboutSvc" class="s-badge-status">Active</span>
@@ -450,6 +450,26 @@
         <div class="msgbox-footer-actions">
           <button id="btnDeleteRuleCancel" type="button" class="msgbox-btn-cancel">Cancel</button>
           <button id="btnDeleteRuleConfirm" type="button" class="msgbox-btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Already Running Modern MessageBox -->
+  <div id="alreadyRunningModal" class="modal-overlay hidden">
+    <div class="modal-card confirm-modal-card">
+      <div class="msgbox-body">
+        <div class="confirm-icon-badge badge-info">
+          <img src="assets/ZenInApp.png" alt="" class="svg-icon" />
+        </div>
+        <div class="msgbox-content">
+          <div id="alreadyRunningTitle" class="msgbox-title">Already Running</div>
+          <p id="alreadyRunningMsg" class="msgbox-desc"></p>
+        </div>
+      </div>
+      <div class="msgbox-footer">
+        <div class="msgbox-footer-actions">
+          <button id="btnAlreadyRunningOk" type="button" class="msgbox-btn-primary">OK</button>
         </div>
       </div>
     </div>

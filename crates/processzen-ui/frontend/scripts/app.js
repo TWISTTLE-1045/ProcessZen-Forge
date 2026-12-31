@@ -1546,6 +1546,34 @@ if (window.__TAURI__?.event?.listen) {
       if (tab === "settings") openSettingsPage("root");
     }
   });
+
+  const alreadyRunningModal = document.getElementById("alreadyRunningModal");
+  const alreadyRunningTitle = document.getElementById("alreadyRunningTitle");
+  const alreadyRunningMsg = document.getElementById("alreadyRunningMsg");
+  const btnAlreadyRunningOk = document.getElementById("btnAlreadyRunningOk");
+
+  const closeAlreadyRunningModal = () => {
+    alreadyRunningModal?.classList.add("hidden");
+  };
+
+  btnAlreadyRunningOk?.addEventListener("click", closeAlreadyRunningModal);
+  alreadyRunningModal?.addEventListener("click", (ev) => {
+    if (ev.target === alreadyRunningModal) closeAlreadyRunningModal();
+  });
+
+  window.__TAURI__.event.listen("second-instance-launch", (e) => {
+    const wasInTray = Boolean(e?.payload);
+    if (alreadyRunningTitle && alreadyRunningMsg && alreadyRunningModal) {
+      alreadyRunningTitle.textContent = wasInTray
+        ? "Already Running in System Tray"
+        : "Process Zen - Forge is Already Running";
+      alreadyRunningMsg.textContent = wasInTray
+        ? "Process Zen - Forge was already running in your Windows system tray. The window has been brought back to the front."
+        : "An instance of Process Zen - Forge is already open on your desktop.";
+      alreadyRunningModal.classList.remove("hidden");
+      btnAlreadyRunningOk?.focus();
+    }
+  });
 }
 swRealtimeWarn.addEventListener("change", () => {
   state.realtimeWarn = swRealtimeWarn.checked;

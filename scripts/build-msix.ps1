@@ -10,63 +10,130 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
-if (-not $SkipCargoBuild) {
-    Write-Host "[1/4] Building release binaries (ProcessZenForge.exe & ZenForgeService.exe)..." -ForegroundColor Cyan
-    Get-Process -Name "ProcessZenForge","processzen-ui" -ErrorAction SilentlyContinue | Stop-Process -Force
-    cargo build --release --workspace
-    if ($LASTEXITCODE -ne 0) { throw "Cargo release build failed." }
-}
-
-$UiExe = Join-Path $Root "target\release\ProcessZenForge.exe"
-$SvcExe = Join-Path $Root "target\release\ZenForgeService.exe"
-$ManifestSrc = Join-Path $Root "msix\AppxManifest.xml"
-$IconSrc = Join-Path $Root "assets\ZenApp.ico"
-
-foreach ($f in @($UiExe, $SvcExe, $ManifestSrc, $IconSrc)) {
-    if (-not (Test-Path $f)) { throw "Required file not found: $f" }
-}
-
-$DistDir = Join-Path $Root "dist"
-$StageDir = Join-Path $DistDir "msix-staging"
-$StageBin = Join-Path $StageDir "bin"
-$StageAssets = Join-Path $StageDir "assets"
-
-Write-Host "[2/4] Preparing clean production folder structure..." -ForegroundColor Cyan
-if (Test-Path $StageDir) { Remove-Item -Recurse -Force $StageDir }
-New-Item -ItemType Directory -Path $StageBin, $StageAssets -Force | Out-Null
-
-Copy-Item $ManifestSrc (Join-Path $StageDir "AppxManifest.xml") -Force
-Copy-Item $UiExe (Join-Path $StageDir "Process Zen - Forge.exe") -Force
-Copy-Item $SvcExe (Join-Path $StageBin "ZenForgeService.exe") -Force
-
-Write-Host "[3/4] Generating crisp Microsoft Store PNG logos from ZenApp.ico..." -ForegroundColor Cyan
 Add-Type -AssemblyName System.Drawing
 
-function Save-ResizedPng {
-    param([string]$IcoPath, [string]$OutPng, [int]$Size)
-    $icon = New-Object System.Drawing.Icon($IcoPath, $Size, $Size)
-    $srcBmp = $icon.ToBitmap()
+$PngSrc = Join-Path $Root "assets\ZenIcon.png"
+$IcoOut = Join-Path $Root "assets\ZenApp.ico"
+$ManifestSrc = Join-Path $Root "msix\AppxManifest.xml"
+
+if (-not (Test-Path $PngSrc)) { throw "Master 512px PNG icon not found: $PngSrc" }
+if (-not (Test-Path $ManifestSrc)) { throw "Manifest not found: $ManifestSrc" }
+
+function New-ResizedPngBytes {
+    param([System.Drawing.Image]$SrcImg, [int]$Size)
     $dstBmp = New-Object System.Drawing.Bitmap($Size, $Size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $dstBmp.SetResolution(96, 96)
     $g = [System.Drawing.Graphics]::FromImage($dstBmp)
+    $g.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
+    $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
     $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
     $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
     $g.Clear([System.Drawing.Color]::Transparent)
-    $g.DrawImage($srcBmp, 0, 0, $Size, $Size)
-    $dstBmp.Save($OutPng, [System.Drawing.Imaging.ImageFormat]::Png)
+
+    $wrapAttrs = New-Object System.Drawing.Imaging.ImageAttributes
+    $wrapAttrs.SetWrapMode([System.Drawing.Drawing2D.WrapMode]::TileFlipXY)
+    $destRect = New-Object System.Drawing.Rectangle(0, 0, $Size, $Size)
+    $g.DrawImage($SrcImg, $destRect, 0, 0, $SrcImg.Width, $SrcImg.Height, [System.Drawing.GraphicsUnit]::Pixel, $wrapAttrs)
+
+    $ms = New-Object System.IO.MemoryStream
+    $dstBmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bytes = $ms.ToArray()
+
+    $ms.Dispose()
+    $wrapAttrs.Dispose()
     $g.Dispose()
     $dstBmp.Dispose()
-    $srcBmp.Dispose()
-    $icon.Dispose()
+    return ,$bytes
 }
 
-Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "StoreLogo.png") -Size 50
-Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "Square44x44Logo.png") -Size 44
-Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "Square150x150Logo.png") -Size 150
+function Save-ResizedPngFromMaster {
+    param([System.Drawing.Image]$SrcImg, [string]$OutPng, [int]$Size)
+    $bytes = New-ResizedPngBytes -SrcImg $SrcImg -Size $Size
+    [System.IO.File]::WriteAllBytes($OutPng, $bytes)
+}
 
-foreach ($sz in @(16, 24, 32, 44, 48, 256)) {
-    Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "Square44x44Logo.targetsize-$($sz)_altform-unplated.png") -Size $sz
-    Save-ResizedPng -IcoPath $IconSrc -OutPng (Join-Path $StageAssets "Square44x44Logo.targetsize-$($sz)_altform-lightunplated.png") -Size $sz
+function Save-MultiResIcoFromMaster {
+    param([System.Drawing.Image]$SrcImg, [string]$OutIcoPath, [int[]]$Sizes)
+    $frames = @()
+    foreach ($sz in $Sizes) {
+        $frames += ,@($sz, (New-ResizedPngBytes -SrcImg $SrcImg -Size $sz))
+    }
+
+    $fs = [System.IO.File]::Create($OutIcoPath)
+    $bw = New-Object System.IO.BinaryWriter($fs)
+    try {
+        # ICONDIR header: reserved(2)=0, type(2)=1 (ICO), count(2)
+        $bw.Write([UInt16]0)
+        $bw.Write([UInt16]1)
+        $bw.Write([UInt16]$frames.Count)
+
+        $offset = 6 + (16 * $frames.Count)
+        foreach ($f in $frames) {
+            $sz = [int]$f[0]
+            $png = [byte[]]$f[1]
+            $dim = if ($sz -ge 256) { [byte]0 } else { [byte]$sz }
+            $bw.Write($dim)              # width
+            $bw.Write($dim)              # height
+            $bw.Write([byte]0)           # color count
+            $bw.Write([byte]0)           # reserved
+            $bw.Write([UInt16]1)         # planes
+            $bw.Write([UInt16]32)        # bit count
+            $bw.Write([UInt32]$png.Length)
+            $bw.Write([UInt32]$offset)
+            $offset += $png.Length
+        }
+        foreach ($f in $frames) {
+            $bw.Write([byte[]]$f[1])
+        }
+    } finally {
+        $bw.Dispose()
+        $fs.Dispose()
+    }
+}
+
+Write-Host "[1/5] Generating razor-sharp multi-res ZenApp.ico from ZenIcon.png..." -ForegroundColor Cyan
+$MasterImg = [System.Drawing.Image]::FromFile($PngSrc)
+try {
+    Save-MultiResIcoFromMaster -SrcImg $MasterImg -OutIcoPath $IcoOut -Sizes @(16, 24, 32, 48, 64, 128, 256)
+
+    if (-not $SkipCargoBuild) {
+        Write-Host "[2/5] Building release binaries (ProcessZenForge.exe & ZenForgeService.exe)..." -ForegroundColor Cyan
+        Get-Process -Name "ProcessZenForge","processzen-ui","Process Zen - Forge","ZenForgeService" -ErrorAction SilentlyContinue | Stop-Process -Force
+        Start-Sleep -Milliseconds 300
+        cargo build --release --workspace
+        if ($LASTEXITCODE -ne 0) { throw "Cargo release build failed." }
+    }
+
+    $UiExe = Join-Path $Root "target\release\ProcessZenForge.exe"
+    $SvcExe = Join-Path $Root "target\release\ZenForgeService.exe"
+    foreach ($f in @($UiExe, $SvcExe)) {
+        if (-not (Test-Path $f)) { throw "Required binary not found: $f" }
+    }
+
+    $DistDir = Join-Path $Root "dist"
+    $StageDir = Join-Path $DistDir "msix-staging"
+    $StageBin = Join-Path $StageDir "bin"
+    $StageAssets = Join-Path $StageDir "assets"
+
+    Write-Host "[3/5] Preparing clean production folder structure & crisp Store/Taskbar PNGs..." -ForegroundColor Cyan
+    if (Test-Path $StageDir) { Remove-Item -Recurse -Force $StageDir }
+    New-Item -ItemType Directory -Path $StageBin, $StageAssets -Force | Out-Null
+
+    Copy-Item $ManifestSrc (Join-Path $StageDir "AppxManifest.xml") -Force
+    Copy-Item $UiExe (Join-Path $StageDir "Process Zen - Forge.exe") -Force
+    Copy-Item $SvcExe (Join-Path $StageBin "ZenForgeService.exe") -Force
+
+    Save-ResizedPngFromMaster -SrcImg $MasterImg -OutPng (Join-Path $StageAssets "StoreLogo.png") -Size 50
+    Save-ResizedPngFromMaster -SrcImg $MasterImg -OutPng (Join-Path $StageAssets "Square44x44Logo.png") -Size 44
+    Save-ResizedPngFromMaster -SrcImg $MasterImg -OutPng (Join-Path $StageAssets "Square150x150Logo.png") -Size 150
+
+    foreach ($sz in @(16, 24, 32, 44, 48, 256)) {
+        Save-ResizedPngFromMaster -SrcImg $MasterImg -OutPng (Join-Path $StageAssets "Square44x44Logo.targetsize-$($sz)_altform-unplated.png") -Size $sz
+        Save-ResizedPngFromMaster -SrcImg $MasterImg -OutPng (Join-Path $StageAssets "Square44x44Logo.targetsize-$($sz)_altform-lightunplated.png") -Size $sz
+    }
+} finally {
+    $MasterImg.Dispose()
 }
 
 Write-Host "[4/5] Generating resources.pri for unplated Taskbar & Start Menu icons..." -ForegroundColor Cyan
@@ -88,7 +155,7 @@ Write-Host "[5/5] Packaging MSIX..." -ForegroundColor Cyan
 $MakeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" -ErrorAction SilentlyContinue |
     Sort-Object FullName -Descending | Select-Object -First 1
 
-$MsixOut = Join-Path $DistDir "Process Zen - Forge_1.0.1.0_x64.msix"
+$MsixOut = Join-Path $DistDir "Process Zen - Forge_1.0.2.0_x64.msix"
 if ($MakeAppx) {
     if (Test-Path $MsixOut) { Remove-Item -Force $MsixOut }
     & $MakeAppx.FullName pack /d $StageDir /p $MsixOut /o
@@ -96,6 +163,4 @@ if ($MakeAppx) {
     Write-Host "MSIX created successfully: $MsixOut" -ForegroundColor Green
 } else {
     Write-Host "Staging folder ready at: $StageDir" -ForegroundColor Yellow
-    Write-Host "Install Windows 10/11 SDK to run makeappx.exe, then pack with:" -ForegroundColor Yellow
-    Write-Host "  makeappx.exe pack /d `"$StageDir`" /p `"$MsixOut`" /o"
 }

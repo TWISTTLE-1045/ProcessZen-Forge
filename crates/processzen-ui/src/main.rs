@@ -47,7 +47,7 @@ fn acquire_single_instance_mutex() -> Option<windows::Win32::Foundation::HANDLE>
     use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
     use windows::Win32::System::Threading::CreateMutexW;
 
-    let name: Vec<u16> = OsStr::new("Global\\ProcessZenForge_SingleInstance")
+    let name: Vec<u16> = OsStr::new("Local\\ProcessZenForge_SingleInstance")
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
@@ -56,6 +56,57 @@ fn acquire_single_instance_mutex() -> Option<windows::Win32::Foundation::HANDLE>
         return None;
     }
     Some(handle)
+}
+
+#[cfg(windows)]
+fn signal_existing_instance() {
+    use std::ffi::OsStr;
+    use std::os::windows::ffi::OsStrExt;
+    use windows::core::PCWSTR;
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::Win32::System::Threading::{OpenEventW, SetEvent, EVENT_MODIFY_STATE};
+
+    let name: Vec<u16> = OsStr::new("Local\\ProcessZenForge_WakeEvent")
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    if let Ok(ev) = unsafe { OpenEventW(EVENT_MODIFY_STATE, false, PCWSTR(name.as_ptr())) } {
+        let _ = unsafe { SetEvent(ev) };
+        let _ = unsafe { CloseHandle(ev) };
+    }
+}
+
+#[cfg(windows)]
+fn spawn_wake_listener(app: AppHandle) {
+    use std::ffi::OsStr;
+    use std::os::windows::ffi::OsStrExt;
+    use windows::core::PCWSTR;
+    use windows::Win32::Foundation::WAIT_OBJECT_0;
+    use windows::Win32::System::Threading::{CreateEventW, WaitForSingleObject, INFINITE};
+
+    std::thread::spawn(move || {
+        let name: Vec<u16> = OsStr::new("Local\\ProcessZenForge_WakeEvent")
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect();
+        let ev = match unsafe { CreateEventW(None, false, false, PCWSTR(name.as_ptr())) } {
+            Ok(h) => h,
+            Err(_) => return,
+        };
+        loop {
+            let res = unsafe { WaitForSingleObject(ev, INFINITE) };
+            if res != WAIT_OBJECT_0 {
+                break;
+            }
+            let was_in_tray = app
+                .get_webview_window("main")
+                .and_then(|w| w.is_visible().ok())
+                .map(|vis| !vis)
+                .unwrap_or(false);
+            show_main_window(&app);
+            let _ = app.emit("second-instance-launch", was_in_tray);
+        }
+    });
 }
 
 #[tauri::command]
@@ -339,7 +390,10 @@ fn main() {
     #[cfg(windows)]
     let _instance_guard = match acquire_single_instance_mutex() {
         Some(h) => h,
-        None => return,
+        None => {
+            signal_existing_instance();
+            return;
+        }
     };
 
     if std::env::var_os("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").is_none() {
@@ -383,7 +437,10 @@ fn main() {
         })
         .setup(|app| {
             #[cfg(windows)]
-            apply_native_menu_theme("dark");
+            {
+                apply_native_menu_theme("dark");
+                spawn_wake_listener(app.handle().clone());
+            }
 
             let icon = Image::from_bytes(include_bytes!("../../../assets/ZenApp.ico"))
                 .ok()
