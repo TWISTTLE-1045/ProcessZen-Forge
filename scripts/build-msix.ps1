@@ -155,7 +155,7 @@ Write-Host "[5/5] Packaging MSIX..." -ForegroundColor Cyan
 $MakeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" -ErrorAction SilentlyContinue |
     Sort-Object FullName -Descending | Select-Object -First 1
 
-$MsixOut = Join-Path $DistDir "Process Zen - Forge_1.0.2.0_x64.msix"
+$MsixOut = Join-Path $DistDir "Process Zen - Forge_1.0.3.0_x64.msix"
 if ($MakeAppx) {
     if (Test-Path $MsixOut) { Remove-Item -Force $MsixOut }
     & $MakeAppx.FullName pack /d $StageDir /p $MsixOut /o

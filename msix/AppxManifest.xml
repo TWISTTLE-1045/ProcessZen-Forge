@@ -9,7 +9,7 @@
   <Identity
     Name="DonverKeve.ProcessZen-Forge"
     Publisher="CN=F4DCDD3B-2A52-4961-A2CC-73D3E70E104F"
-    Version="1.0.2.0"
+    Version="1.0.3.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
